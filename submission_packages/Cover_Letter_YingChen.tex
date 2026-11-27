@@ -1,0 +1,39 @@
+\documentclass[10pt,a4paper]{letter}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage[top=0.55in,bottom=0.55in,left=0.9in,right=0.9in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue!60!black]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\signature{Ying Chen\\Independent Researcher, Wuhan, Hubei 430000, China\\Email: \texttt{yingchen066@gmail.com} $\cdot$ ORCID: \href{https://orcid.org/0009-0006-1483-7524}{0009-0006-1483-7524}}
+\address{Ying Chen\\Independent Researcher\\Wuhan, Hubei 430000, China}
+\date{\today}
+
+\begin{document}
+
+\begin{letter}{Editorial Board\\\textit{Discussiones Mathematicae Graph Theory}\\University of Zielona G\'{o}ra, Poland}
+
+\opening{Dear Editors,}
+
+Please consider the enclosed manuscript, \textit{``Extremal Graphs Without Pendant Vertices for the Maximum Interval Index,''} for publication in \textit{Discussiones Mathematicae Graph Theory}.
+
+The interval index $\mathrm{Int}(G) = \sum_{\{u,v\} \subseteq V(G)} (|I_G(u,v)| - 1)$ was recently introduced in \textit{Discussiones Mathematicae Graph Theory} by Knor, Kovijani\'{c} Vuki\'{c}evi\'{c}, \v{S}krekovski, Do\v{s}ljak, Dimitrov, Popivoda, Vujo\v{s}evi\'{c}, and Sedlar (doi:10.7151/dmgt.2654), who posed the problem of characterizing connected graphs on $n$ vertices without pendant vertices ($\delta(G) \ge 2$) that maximize $\mathrm{Int}(G)$.
+In a subsequent preprint (\texttt{arXiv:2610.39966}), Knor, Sedlar, and \v{S}krekovski established the upper bound $\mathrm{Int}(G) \le (n^3 - n)/6 - 2(n - 4)$ for $n \ge 31$ and left open both the intermediate range $8 \le n \le 30$ (Problem~10(a)) and extremal uniqueness for $n \ge 9$ (Problems~2 and~10(b)).
+
+In this manuscript, we completely and unconditionally resolve all of these open problems:
+\begin{enumerate}
+  \item We prove that $\mathrm{Int}(G) \le (n^3 - n)/6 - 2(n - 4)$ holds for \emph{every} $n \ge 8$ and every connected $n$-vertex graph $G$ with $\delta(G) \ge 2$, and that for \emph{every} $n \ge 9$, equality holds if and only if $G$ is isomorphic to the dumbbell graph $D_n$.
+  \item We classify all extremal graphs for $3 \le n \le 8$, showing in particular that at $n = 8$ the maximum $\mathrm{Int}(G) = 76$ over $\delta(G) \ge 2$ is attained by $D_8$ together with eight $2$-connected bipartite graphs (including $K_{4,4} - kK_2$ for $0 \le k \le 4$ and $C_8$).
+  \item All main theorems for $n \ge 8$ and $n \ge 9$ have been formally verified in the Lean~4 theorem prover using Mathlib with zero \texttt{sorry} declarations and only standard classical axioms; the complete formalization is provided as a supplementary archive.
+\end{enumerate}
+
+\textbf{AI Disclosure.}
+As stated in the \emph{Acknowledgements} section of the manuscript, during the preparation of this work the author used \textbf{Antigravity v2.35.2 powered by Gemini~4 Carbon (High)} (Google DeepMind) to assist with literature synthesis, exploratory symbolic and numerical computations, Lean~4 formal proof code generation, and \LaTeX{} manuscript drafting and language editing.
+The author directed all research objectives, problem formulation, and mathematical methodology, independently reviewed and verified every mathematical proof, calculation, and Lean~4 formalization (all formal proofs being additionally machine-checked by the Lean~4 kernel with zero \texttt{sorry} axioms), and assumes full responsibility for the accuracy, originality, and integrity of the entire manuscript.
+This manuscript is original, has not been published elsewhere, and is not under consideration by any other journal.
+
+\closing{Sincerely,}
+
+\end{letter}
+\end{document}

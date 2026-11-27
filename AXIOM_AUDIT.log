@@ -1,0 +1,16 @@
+'IntervalIndex.IsBetween.mid_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntervalIndex.intervalIndex_eq_choose_two_add_collinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntervalIndex.six_mul_intervalIndex_add_noncollinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntervalIndex.six_mul_intervalIndex_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntervalIndex.dumbbell_noncollinearCount_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntervalIndex.six_mul_dumbbell_intervalIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntervalIndex.noncollinearCount_diam_le_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntervalIndex.noncollinearCount_cutVertex_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntervalIndex.noncollinearCount_cutVertex_eq_iff_iso_dumbbell' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'IntervalIndex.noncollinearCount_twoConnected_diam_ge_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntervalIndex.noncollinearCount_twoConnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntervalIndex.max_intervalIndex_noPendantVertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntervalIndex.unique_max_intervalIndex_noPendantVertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'IntervalIndex.k44_extremal_noniso_at_eight' depends on axioms: [propext, Classical.choice, Quot.sound]

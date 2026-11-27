@@ -1,0 +1,17 @@
+.lake/
+*.olean
+*.ilean
+*.c
+*.ir
+*.trace
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/page*.png
+submission_packages/*.aux
+submission_packages/*.log
+submission_packages/*.out
+.DS_Store
