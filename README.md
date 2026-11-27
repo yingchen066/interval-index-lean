@@ -1,6 +1,10 @@
 # Extremal Graphs Without Pendant Vertices for the Maximum Interval Index (Lean 4 Formalization)
 
-**Author:** Ying Chen (Independent Researcher, Wuhan, China · [ORCID: 0009-0006-1483-7524](https://orcid.org/0009-0006-1483-7524))
+**Author:** Ying Chen (Independent Researcher, Wuhan, China · `yingchen066@gmail.com` · [ORCID: 0009-0006-1483-7524](https://orcid.org/0009-0006-1483-7524))  
+**Toolchain:** `leanprover/lean4:v4.34.0-rc2` + Mathlib4 (`v4.34.0-rc2`)  
+**Axiom Audit:** `0 sorry`, `0` custom axioms, `0 native_decide` (`{propext, Classical.choice, Quot.sound}` only)  
+**Repository:** https://github.com/yingchen066/interval-index-lean  
+**Zenodo Preprint & Archive DOI:** [10.5281/zenodo.24578511](https://doi.org/10.5281/zenodo.24578511)
 
 This repository contains the complete, zero-`sorry` **Lean 4 + Mathlib** formalization and accompanying manuscript resolving **Problem 2** and **Problem 10(a)–(b)** of Martin Knor, Jelena Sedlar, and Riste Škrekovski, *"On the maximum interval index of a graph"* ([arXiv:2610.39966](https://arxiv.org/abs/2610.39966), `math.CO`, 2026).
 

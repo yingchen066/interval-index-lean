@@ -6,6 +6,7 @@
 \usepackage{enumitem}
 \usepackage{tikz}
 \usepackage[margin=1.1in]{geometry}
+\usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
 \usetikzlibrary{positioning,calc}
@@ -649,6 +650,15 @@ Two engineering choices keep the formalization completely transparent and trust-
 
 During the preparation of this work, the author used \textbf{Antigravity v2.35.2 powered by Gemini~4 Carbon (High)} (Google DeepMind) to assist with literature synthesis, exploratory symbolic and numerical computations, Lean~4 formal proof code generation, and \LaTeX{} manuscript drafting and language editing.
 The author directed all research objectives, problem formulation, and mathematical methodology, independently reviewed and verified every mathematical proof, calculation, and Lean~4 formalization (all formal proofs being additionally machine-checked by the Lean~4 kernel with zero \texttt{sorry} axioms), and assumes full responsibility for the accuracy, originality, and integrity of the entire manuscript.
+
+\section*{Declarations}
+
+\subsection*{Data and Code Availability}
+No empirical datasets were generated or analyzed.
+The complete, self-contained Lean~4 + Mathlib source code (\texttt{IntervalIndex/}) and axiom audit log (\texttt{AXIOM\_AUDIT.log}) are openly available at \url{https://github.com/yingchen066/interval-index-lean} and permanently archived on Zenodo at \url{https://doi.org/10.5281/zenodo.24578511}.
+
+\subsection*{Competing Interests}
+The author declares no competing financial or non-financial interests.
 
 \begin{thebibliography}{99}
 
