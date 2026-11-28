@@ -3,10 +3,11 @@ Copyright (c) 2026 Ying Chen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ying Chen
 -/
-import Mathlib.Tactic.FinCases
-import IntervalIndex.CutVertex
-import IntervalIndex.MetricCores
+module
 
+public import Mathlib.Tactic.FinCases
+public import IntervalIndex.CutVertex
+public import IntervalIndex.MetricCores
 /-!
 # Strict Non-Collinear Lower Bound for `2`-Connected Graphs of Diameter `D ≥ 4`
 
@@ -15,6 +16,9 @@ Every `2`-connected graph `G` on `n ≥ 8` vertices of diameter `D ≥ 4` satisf
 `2 * (n - 4) ≤ noncollinearCount G`, and **strictly** `2 * (n - 4) < noncollinearCount G`
 for every `n ≥ 9` (in fact `2 * n - 7 ≤ noncollinearCount G` whenever `n ≥ 9`).
 -/
+
+
+@[expose] public section
 
 open scoped BigOperators
 open SimpleGraph

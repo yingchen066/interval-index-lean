@@ -3,8 +3,9 @@ Copyright (c) 2026 Ying Chen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ying Chen
 -/
-import IntervalIndex.Basic
+module
 
+public import IntervalIndex.Basic
 /-!
 # Metric Core Combinators and Pure-Arithmetic Base
 
@@ -13,6 +14,9 @@ All leaf clauses reduce to pure `ℕ` linear arithmetic (`omega`) and constructi
 injection into `((Finset.univ.map v).powersetCard 3).filter (¬IsCollinearSet G ·)` with zero
 `native_decide`.
 -/
+
+
+@[expose] public section
 
 open SimpleGraph
 

@@ -3,8 +3,9 @@ Copyright (c) 2026 Ying Chen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ying Chen
 -/
-import IntervalIndex.Basic
+module
 
+public import IntervalIndex.Basic
 /-!
 # Small-Diameter Graphs (`diam(G) ≤ 3`): Strict Lower Bound on Non-Collinear Triples
 
@@ -15,6 +16,9 @@ This module formalizes **Theorem B** (sharpening Theorem 7 of Knor, Sedlar, and 
   satisfies `noncol(G) ≥ 2 * (n - 4)`.
 * Moreover, for every `n ≥ 9`, the strict inequality `noncol(G) > 2 * (n - 4)` holds unconditionally.
 -/
+
+
+@[expose] public section
 
 open scoped BigOperators
 open SimpleGraph

@@ -1,0 +1,11 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "IntervalIndexChallenge.max_intervalIndex_noPendantVertices",
+    "IntervalIndexChallenge.unique_max_intervalIndex_noPendantVertices",
+    "IntervalIndexChallenge.k44_extremal_noniso_at_eight"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

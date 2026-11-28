@@ -3,14 +3,15 @@ Copyright (c) 2026 Ying Chen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ying Chen
 -/
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
 
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 /-!
 # Interval Index of a Graph and Collinear Triple Decomposition
 
@@ -33,6 +34,9 @@ and Sedlar (*Discuss. Math. Graph Theory*, 2026) and studied in Knor, Sedlar, an
 * `six_mul_intervalIndex_le`: **Theorem 3 (Upper Bound)** — `6 * Int(G) ≤ n^3 - n` for every
   connected graph `G` on `n` vertices.
 -/
+
+
+@[expose] public section
 
 open scoped BigOperators
 open SimpleGraph

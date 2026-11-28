@@ -3,8 +3,9 @@ Copyright (c) 2026 Ying Chen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ying Chen
 -/
-import IntervalIndex.Basic
+module
 
+public import IntervalIndex.Basic
 /-!
 # The Dumbbell Graph `D_n` and Isomorphism Invariance
 
@@ -21,6 +22,9 @@ This module establishes:
    and **Proposition 4**: `noncollinearCount (dumbbellGraph n) = 2 * (n - 4)`, hence
    `6 * intervalIndex (dumbbellGraph n) = (n^3 - n) - 12 * (n - 4)`.
 -/
+
+
+@[expose] public section
 
 open scoped BigOperators
 open SimpleGraph

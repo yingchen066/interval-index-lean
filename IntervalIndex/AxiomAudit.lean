@@ -3,14 +3,18 @@ Copyright (c) 2026 Ying Chen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ying Chen
 -/
-import IntervalIndex
+module
 
+public import IntervalIndex
 /-!
 # Axiom Audit for the Maximum Interval Index Formalization
 
 Verifies that every main theorem depends exclusively on Lean 4's three standard classical axioms
 `{propext, Classical.choice, Quot.sound}` (`0 sorryAx`, `0` custom axioms, `0 Lean.ofReduceBool`).
 -/
+
+
+@[expose] public section
 
 #print axioms IntervalIndex.IsBetween.mid_unique
 #print axioms IntervalIndex.intervalIndex_eq_choose_two_add_collinear
