@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Unconditional Resolution of the Maximum Interval Index Conjectures for Graphs Without Pendant Vertices"
+  description: >-
+    Complete Lean 4 + Mathlib formalization unconditionally resolving Problem 2
+    and Problems 10(a)-(b) of Knor, Sedlar, and Skrekovski (arXiv:2610.39966,
+    2026) on the maximum geodesic interval index Int(G) = sum_{{u,v}} (|I_G(u,v)| - 1)
+    of connected simple graphs without pendant vertices (minimum degree >= 2).
+    Eliminating the original n >= 31 threshold via a pure distance-sphere
+    skeleton and cross-layer 5-triple cone lemma together with minimal cut-lobe
+    C_4-wing reconstruction, we prove that for every n >= 8,
+    6 Int(G) <= (n^3 - n) - 12(n - 4) (equivalently noncol(G) >= 2(n - 4)),
+    that for every n >= 9 equality holds if and only if G is isomorphic to the
+    dumbbell graph D_n, and that n >= 9 is sharp (witnessed at n = 8 by K_{4,4}).
+  authors:
+    - name: "Ying Chen"
+      orcid: "0009-0006-1483-7524"
+      github: "yingchen066"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - name: "Ying Chen"
+      orcid: "0009-0006-1483-7524"
+      github: "yingchen066"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C12", "05C35", "05C40"]
+
+sources:
+  - title: "Extremal Graphs Without Pendant Vertices for the Maximum Interval Index"
+    authors:
+      - "Ying Chen"
+    id: "https://doi.org/10.5281/zenodo.24578511"
+    type: "original-proof"
+    location: "Zenodo preprint doi:10.5281/zenodo.24578511 (November 2026)"
+    relationship: "other"
+    note: >-
+      First proof and Lean 4 formalization resolving Problem 2 and Problems
+      10(a)-(b) of Knor, Sedlar, and Skrekovski across all n >= 8, establishing
+      strict suboptimality of 2-connected graphs for n >= 9 and unique
+      extremality of the dumbbell graph D_n for all n >= 9.
+  - title: "On the maximum interval index of a graph"
+    authors:
+      - "Martin Knor"
+      - "Jelena Sedlar"
+      - "Riste Škrekovski"
+    id: "https://arxiv.org/abs/2610.39966"
+    type: "paper"
+    location: "arXiv:2610.39966 (October 2026), Problem 2 and Problem 10"
+    relationship: "background"
+    note: >-
+      Proves the dumbbell bound for n >= 31 and poses Problem 2 and Problems
+      10(a)-(b) asking whether the bound holds for 8 <= n <= 30 and whether D_n
+      is the unique extremal graph for all n >= 9.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete formalization without sorry, native_decide, or custom axioms of:
+    (1) sharp upper bound 6 Int(G) <= (n^3 - n) - 12(n - 4) and lower bound
+    noncol(G) >= 2(n - 4) for all connected n-vertex graphs (n >= 8) with
+    minimum degree >= 2; (2) iff characterization of equality for all n >= 9 via
+    graph isomorphism to dumbbellGraph n; (3) explicit non-uniqueness witness
+    K_{4,4} at n = 8 proving sharpness of the n >= 9 uniqueness threshold.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["gemini-4-carbon-high"]
+      framework: "Antigravity v2.35.2 + Lean 4.36.0 + Mathlib"
+      tool_setup: >-
+        AI-assisted proof engineering, metric-core lemma synthesis, and Lean 4
+        formalization under author direction, verified by Lean's kernel,
+        Comparator, and NanoDa.
+      cost:
+        wall_time: "multi-session formalization and port to Lean v4.36.0"
+        spend_usd: "subscription-based"
+        hardware: "Apple Silicon macOS local workstation"
+      prompting_notes: "Structured proof decomposition across 2-connected sphere skeletons and cut-lobe rigidity."
+  spend_usd: "subscription-based"
+  notes: >-
+    All definitions, metric cores, and main theorems were reviewed by the author
+    and mechanically checked in Lean 4 without sorry or Lean.ofReduceBool.
+
+fidelity:
+  divergences: "none known"
+
+review:
+  status: "author-verified"
+  reviewers:
+    - "Ying Chen"
+  notes: >-
+    Audited Challenge.lean directly against Problems 2 and 10 of arXiv:2610.39966
+    using standard Mathlib SimpleGraph, SimpleGraph.Connected, SimpleGraph.dist,
+    SimpleGraph.degree, and graph isomorphism (≃g).
+
+alignment:
+  namespace: "IntervalIndexChallenge"
+  statements:
+    - source: "Problem 2 & Problem 10(a) of arXiv:2610.39966 (upper bound for all n >= 8)"
+      lean: "IntervalIndexChallenge.max_intervalIndex_noPendantVertices"
+      module: "Challenge"
+      status: "proved"
+      note: "Establishes 6 Int(G) <= (n^3 - n) - 12(n - 4) and noncol(G) >= 2(n - 4) for all n >= 8."
+    - source: "Problem 2 & Problem 10(b) of arXiv:2610.39966 (dumbbell uniqueness for all n >= 9)"
+      lean: "IntervalIndexChallenge.unique_max_intervalIndex_noPendantVertices"
+      module: "Challenge"
+      status: "proved"
+      note: "Proves equality holds for n >= 9 iff G is isomorphic to dumbbellGraph n."
+    - source: "Sharpness of n >= 9 uniqueness threshold at n = 8"
+      lean: "IntervalIndexChallenge.k44_extremal_noniso_at_eight"
+      module: "Challenge"
+      status: "proved"
+      note: "Proves K_{4,4} is 2-connected, delta >= 2, non-isomorphic to D_8, with Int(K_{4,4}) = Int(D_8) = 76."
+
+acknowledgements: "Built atop Mathlib4 by the mathlib Community."

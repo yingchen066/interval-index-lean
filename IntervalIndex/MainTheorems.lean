@@ -3,10 +3,11 @@ Copyright (c) 2026 Ying Chen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ying Chen
 -/
-import Mathlib.Tactic.FinCases
-import IntervalIndex.SmallDiameter
-import IntervalIndex.TwoConnected
+module
 
+public import Mathlib.Tactic.FinCases
+public import IntervalIndex.SmallDiameter
+public import IntervalIndex.TwoConnected
 /-!
 # Unconditional Resolution of the Maximum Interval Index Conjecture (Problems 2 & 10)
 
@@ -26,6 +27,9 @@ This yields the complete, unconditional resolution of **Problem 2** (`n ≥ 8`) 
 (exact threshold `n ≥ 9` for extremal uniqueness, witnessed at `n = 8` by `K_{4,4}`) of
 Knor, Sedlar, and Škrekovski (*On the maximum interval index of a graph*, `arXiv:2610.39966`, 2026).
 -/
+
+
+@[expose] public section
 
 open scoped BigOperators
 open SimpleGraph

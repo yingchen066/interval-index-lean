@@ -1,8 +1,12 @@
-import IntervalIndex.MetricCoresBase
+module
 
+public import IntervalIndex.MetricCoresBase
 /-!
 # Auto-generated Pure-Arithmetic Metric Core Clauses (Part 2)
 -/
+
+
+@[expose] public section
 
 set_option linter.unusedVariables false
 

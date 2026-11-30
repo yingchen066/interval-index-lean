@@ -3,9 +3,10 @@ Copyright (c) 2026 Ying Chen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ying Chen
 -/
-import IntervalIndex.MetricCoresLemmas1
-import IntervalIndex.MetricCoresLemmas2
+module
 
+public import IntervalIndex.MetricCoresLemmas1
+public import IntervalIndex.MetricCoresLemmas2
 /-!
 # Certified Finite Metric Core Lower Bounds (`D ∈ {4, 5, 6, 7, 8, 9}`)
 
@@ -19,6 +20,9 @@ inside `Finset.univ.map v`:
 * `core_D8_10` (`m = 10, D = 8`, `noncol ≥ 19`),
 * `core_D9_8` (`m = 8, D = 9`, `noncol ≥ 6`).
 -/
+
+
+@[expose] public section
 
 open SimpleGraph
 

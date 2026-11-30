@@ -1,7 +1,7 @@
 # Extremal Graphs Without Pendant Vertices for the Maximum Interval Index (Lean 4 Formalization)
 
 **Author:** Ying Chen (Independent Researcher, Wuhan, China · `yingchen066@gmail.com` · [ORCID: 0009-0006-1483-7524](https://orcid.org/0009-0006-1483-7524))  
-**Toolchain:** `leanprover/lean4:v4.34.0-rc2` + Mathlib4 (`v4.34.0-rc2`)  
+**Toolchain:** `leanprover/lean4:v4.36.0` + Mathlib4 (`v4.34.0-rc2`)  
 **Axiom Audit:** `0 sorry`, `0` custom axioms, `0 native_decide` (`{propext, Classical.choice, Quot.sound}` only)  
 **Repository:** https://github.com/yingchen066/interval-index-lean  
 **Zenodo Preprint & Archive DOI:** [10.5281/zenodo.24578511](https://doi.org/10.5281/zenodo.24578511)
@@ -50,7 +50,7 @@ Let $D_n$ ($n \ge 8$) denote the **dumbbell graph** obtained by joining two vert
 
 ## Building and Verifying
 
-Requires **Lean 4** (`leanprover/lean4:v4.34.0-rc2`) and **Mathlib** (`v4.34.0-rc2`):
+Requires **Lean 4** (`leanprover/lean4:v4.36.0`) and **Mathlib** (`v4.34.0-rc2`):
 
 ```bash
 lake exe cache get   # if building in a fresh clone
@@ -63,3 +63,8 @@ Every theorem in `AxiomAudit.lean` depends solely on `{propext, Classical.choice
 ## License
 
 Apache License 2.0 (see [LICENSE](LICENSE)).
+
+
+## Palomar Formalization Registry
+
+Packaged with `Challenge.lean`, `Solution.lean`, `comparator.json`, and `formalization.yaml` for verification at <https://submit.palomar-registry.org/>.

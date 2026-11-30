@@ -3,8 +3,9 @@ Copyright (c) 2026 Ying Chen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ying Chen
 -/
-import IntervalIndex.Dumbbell
+module
 
+public import IntervalIndex.Dumbbell
 /-!
 # Graphs with a Cut Vertex: Minimal Cut-Lobes and Uniqueness of the Dumbbell Graph
 
@@ -21,6 +22,9 @@ and Škrekovski, `arXiv:2610.39966`, with exact characterization of equality for
    * `noncollinearCount_cutVertex_eq_iff_iso_dumbbell`:
      `noncol(G) = 2 * (n - 4) ↔ Nonempty (G ≃g dumbbellGraph n)`.
 -/
+
+
+@[expose] public section
 
 open scoped BigOperators
 open SimpleGraph
