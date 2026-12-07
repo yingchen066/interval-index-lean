@@ -54,7 +54,7 @@ We prove that for every $n \ge 8$ and every connected $n$-vertex graph $G$ with 
 \]
 and that for every $n \ge 9$, equality holds \emph{if and only if} $G \cong D_n$.
 Two ingredients drive this sharp threshold: (i)~every $2$-connected graph $G$ on $n \ge 9$ vertices satisfies the strict non-collinear triple bound $\noncol(G) > 2(n - 4)$ across all diameters (with $\noncol(G) \ge 2n - 7$ whenever $\diam(G) \ge 4$), and (ii)~among connected $n$-vertex graphs ($n \ge 8$) with $\delta(G) \ge 2$ that possess a cut vertex, $\noncol(G) = 2(n - 4)$ holds if and only if $G \cong D_n$.
-For $n = 8$, we show that $\max_{\delta(G)\ge 2} \Int(G) = 76$ is attained by exactly nine non-isomorphic graphs ($D_8$, the five graphs $K_{4,4} - k K_2$ for $0 \le k \le 4$ including the $3$-cube $Q_3$, $C_8$, and two layered bipartite graphs of diameter~$4$), and we classify all extremal graphs for $3 \le n \le 7$.
+For $n = 8$, we show that $\max_{\delta(G)\ge 2} \Int(G) = 76$ is attained by exactly nine non-isomorphic graphs ($D_8$, the five graphs $K_{4,4} - k K_2$ for $0 \le k \le 4$ including the $3$-cube $Q_3$, $C_8$, the complete layered bipartite graph $L(1,2,2,2,1)$, and the $4$-rung ladder $P_2 \square P_4$), and we classify all extremal graphs for $3 \le n \le 7$.
 All main theorems for $n \ge 8$ and $n \ge 9$ have been formally verified in the Lean~4 theorem prover using Mathlib with zero \texttt{sorry} declarations and only standard classical axioms.
 \end{abstract}
 
@@ -160,7 +160,7 @@ Our key conceptual shift in Section~\ref{sec:2conn} is to replace path decomposi
 of exact order $|S| = 2D \le n$.
 Inside $S$, every cross-level pair $(i, j)$ satisfying $1 \le i$, $2i < j \le D - 1$, and $i + j \ne D$ contributes \emph{two} disjoint non-collinear triples via $5$-triple cones on $\{u, v, a_i, b_i, q\}$ ($q \in \{a_j, b_j\}$).
 Combining disjoint cones with single-level pairs yields an analytical bound of $7D - 38 \ge 4D - 7$ non-collinear triples inside $S$ for all $D \ge 11$ (and $34 \ge 33$ at $D = 10$).
-For $4 \le D \le 9$, pure metric decision trees on $8$- to $10$-vertex sub-skeletons certify $\noncol(G[S]) \ge 4D - 7$ for $5 \le D \le 9$ and $\ge 8$ for $D = 4$.
+For $4 \le D \le 9$, pure metric decision trees on $8$- to $10$-vertex sub-skeletons certify that $S$ contains at least $4D - 7$ non-collinear triples (with respect to the ambient metric $d_G$) for $5 \le D \le 9$ and at least $8$ for $D = 4$.
 Every extra vertex $x \in V \setminus S$ then contributes at least $2$ non-collinear triples meeting $V \setminus S$ only at $x$ (augmented at $D = 4, n \ge 9$ by an antipodal $M_2$-set analysis), giving $\noncol(G) \ge (4D - 7) + 2(n - 2D) = 2n - 7$ for all $n \ge 9$.
 
 In Section~\ref{sec:cutvertex}, we avoid block-cut trees and Menger's theorem altogether by introducing minimal cut-lobes $(S_1, a_1)$ and $(S_2, a_2)$, proving isometric $2$-connectivity of $G[S_i \cup \{a_i\}]$, characterizing equality $|\mathcal{T}(S_i)| = n - 4$ as forcing an induced $C_4$-wing, and showing that collinearity of $\{a_1', a_2', z\}$ across $z \in V \setminus (S_1 \cup S_2)$ forces $G \cong D_n$.
@@ -221,7 +221,7 @@ In particular, $\noncol(G) \ge 2(n - 4)$ for all $n \ge 8$, and $\noncol(G) > 2(
 \begin{proof}
 Suppose $T = \{u, x, v\}$ has $x$ strictly between $u$ and $v$.
 Since $1 \le d(u, x), d(x, v)$ and $d(u, x) + d(x, v) = d(u, v) \le 3$, the distances $(d(u, x), d(x, v))$ must be $(1, 1)$, $(1, 2)$, or $(2, 1)$.
-In case $(1, 1)$, both $u$ and $v$ lie in $N_G(x)$ while $u \notin N_G(v)$ (as $d(u, v) = 2$), so $T$ contains two vertex-pair incidences $(u, v')$ with one neighbor and one non-neighbor in $V \setminus \{u\}$ or $V \setminus \{v\}$; more directly, counting ordered triples $(y, a, b)$ with $a \in N_G(y)$ and $b \in V \setminus (\{y\} \cup N_G(y))$:
+In case $(1, 1)$, both $u$ and $v$ lie in $N_G(x)$ while $u \notin N_G(v)$ (as $d(u, v) = 2$). Counting ordered triples $(y, a, b)$ with $a \in N_G(y)$ and $b \in V \setminus (\{y\} \cup N_G(y))$:
 \begin{itemize}[leftmargin=2em]
   \item if $(d(u, x), d(x, v)) = (1, 1)$, then $(u, x, v)$ and $(v, x, u)$ are two distinct such triples ($x \in N_G(u), v \notin N_G(u)$ and $x \in N_G(v), u \notin N_G(v)$);
   \item if $(d(u, x), d(x, v)) = (1, 2)$, then $(x, u, v)$ and $(u, x, v)$ are two distinct such triples ($u \in N_G(x), v \notin N_G(x)$ and $x \in N_G(u), v \notin N_G(u)$ since $d(u, v) = 3 \ne 1$), and symmetrically when $(d(u, x), d(x, v)) = (2, 1)$.
@@ -336,7 +336,7 @@ Now assume $|\mathcal{T}(S)| = n - 4$.
 If $\beta \ge 2$, then since $n - k \ge 2$ we have $\beta(n - k) \ge \beta + (n - k)$, which would force $|\mathcal{T}(S)| \ge (n - k) + (\beta + \noncol(H)) \ge n - 3$, a contradiction.
 Thus $\beta = 1$.
 If $k = 3$, then $|H| = 3$ gives $\noncol(H) = 1$, whence $|\mathcal{T}(S)| \ge (n - 3) + 1 = n - 2 > n - 4$, impossible.
-Therefore $k \ge 4$, and $n - 4 = |\mathcal{T}(S)| \ge (n - k) + \noncol(H)$ forces $\noncol(H) = k - 4$.
+Therefore $k \ge 4$, and combining $n - 4 = |\mathcal{T}(S)| \ge (n - k) + \noncol(H)$ with $1 + \noncol(H) = \beta + \noncol(H) \ge k - 3$ forces $\noncol(H) = k - 4$.
 Since $1 = \beta \ge k - 1 - e$ and $e \le D \le \noncol(H) + 2 = k - 2$, we obtain $e = D = k - 2 \ge 2$.
 On the other hand, $k - 1 = \sum_{r=1}^e |L_r| \ge 2(e - 1) + 1 = 2e - 1 = 2k - 5$, so $k \le 4$.
 Hence $k = 4$, $e = D = 2$, $|L_1| = 2$, and $|L_2| = 1$.
@@ -360,7 +360,7 @@ Suppose now that $\noncol(G) = 2(n - 4)$.
 Then $|\mathcal{T}(S_1)| = |\mathcal{T}(S_2)| = n - 4$, and \emph{every} non-collinear triple of $G$ lies in $\mathcal{T}(S_1) \cup \mathcal{T}(S_2)$; equivalently, every $3$-subset $T \subseteq V$ satisfying $|T \cap S_1| \le 1$ and $|T \cap S_2| \le 1$ is collinear in $G$.
 By Lemma~\ref{lem:c4-wing}, for each $i \in \{1, 2\}$, $S_i = \{w_i, w_i', a_i'\}$ forms an induced $4$-cycle $(a_i, w_i, a_i', w_i')$ with $d(a_i, a_i') = 2$.
 Let $W = V \setminus (S_1 \cup S_2)$; then $|W| = n - 6 \ge 2$ and $a_1, a_2 \in W$.
-Note $a_1 \ne a_2$: if $a_1 = a_2$ (which requires $n \ge 9$, else $|W| \ge 2$ already gives a second vertex $z \in W \setminus \{a_1\}$; for $n = 8$, $|W| = 2$ forces $W = \{a_1, z\}$ if $a_1 = a_2$), pick $z \in W \setminus \{a_1\}$.
+Note $a_1 \ne a_2$: if $a_1 = a_2$, since $|W| = n - 6 \ge 2$ we may pick $z \in W \setminus \{a_1\}$.
 Then $\{a_1', a_2', z\}$ meets each $S_i$ in $\{a_i'\}$, so it is collinear; by Lemma~\ref{lem:min-lobes}(i), $d(a_1', a_2') = 4$ while $d(a_1', z) = d(a_2', z) = 2 + d(a_1, z) \ge 3$, whose sum is $\ge 6 > 4$, a contradiction.
 Hence $a_1 \ne a_2$, and $L := d(a_1, a_2) \ge 1$.
 
@@ -383,6 +383,7 @@ Define the $u$-sphere skeleton
   S = \{u, v\} \cup \bigcup_{i=1}^{D-1} \{a_i, b_i\}.
 \]
 Since $d(u, u) = 0$, $d(u, v) = D$, and $d(u, a_i) = d(u, b_i) = i$ ($a_i \ne b_i$), all $2D$ vertices are pairwise distinct, so $|S| = 2D \le n$.
+For any subset $A \subseteq V$, let $\mathcal{N}_G(A)$ denote the set of $3$-subsets $T \subseteq A$ that are non-collinear in $G$ (with respect to the ambient metric $d_G$), and write $\noncol_G(A) = |\mathcal{N}_G(A)| \le \noncol(G)$.
 
 \subsection{The cross-pair cone lemma and hybrid skeleton bound}
 
@@ -428,44 +429,44 @@ This immediately yields the following hybrid counting principle.
 \begin{lemma}[Hybrid Skeleton Bound]\label{lem:hybrid}
 Let $L_{\mathrm{c}}, L_{\mathrm{s}} \subseteq \{1, \dots, D - 1\}$ with $L_{\mathrm{c}} \cap L_{\mathrm{s}} = \emptyset$ and $2r \ne D$ for all $r \in L_{\mathrm{s}}$, and let $P_{\mathrm{x}} \subseteq \{1, \dots, D - 1\}^2$ be a set of pairs $(i, j)$ satisfying $1 \le i$, $2i < j \le D - 1$, $i + j \ne D$, and $(i, j) \notin L_{\mathrm{c}} \times L_{\mathrm{c}}$. Then
 \[
-  \noncol(G[S]) \ge \noncol(G[S_{\mathrm{c}}]) + |L_{\mathrm{s}}| + 2|P_{\mathrm{x}}|.
+  \noncol_G(S) \ge \noncol_G(S_{\mathrm{c}}) + |L_{\mathrm{s}}| + 2|P_{\mathrm{x}}|.
 \]
 \end{lemma}
 
 \subsection{Certified metric cores for \texorpdfstring{$4 \le D \le 9$}{4 <= D <= 9} and skeleton bound for all \texorpdfstring{$D \ge 5$}{D >= 5}}
 
 To handle $4 \le D \le 9$ cleanly, consider any integer metric $d$ on $m \in \{8, 9, 10\}$ vertices $(v_0, v_1, \dots, v_{m-1})$ satisfying $1 \le d(v_\alpha, v_\beta) \le D$ for $\alpha \ne \beta$, the triangle inequality on all $\binom{m}{3}$ triples, and prescribed distances $d(v_0, v_\alpha) = u_\alpha$.
-Table~\ref{tab:cores} summarizes the ten finite metric-core lower bounds proved in our Lean~4 module \texttt{IntervalIndex.MetricCores}: each core is a binary decision tree branching on linear inequalities $d(v_\alpha, v_\beta) \le c$ or $d(v_\alpha, v_\beta) \le d(v_\gamma, v_\delta)$, where every leaf exhibits $k_{\mathrm{target}}$ pairwise-disjoint small clauses of $3$-subsets, each forced by pure $\mathbb{N}$-linear arithmetic (\texttt{omega}) to contain at least one non-collinear triple.
+Table~\ref{tab:cores} summarizes the ten finite metric-core lower bounds proved in our Lean~4 module \texttt{IntervalIndex.MetricCores}: each core is a binary decision tree branching on linear inequalities $d(v_\alpha, v_\beta) \le c$ or $d(v_\alpha, v_\beta) \le d(v_\gamma, v_\delta)$, where every leaf exhibits $k$ pairwise-disjoint small clauses of $3$-subsets, each forced by pure $\mathbb{N}$-linear arithmetic (\texttt{omega}) to contain at least one non-collinear triple.
 
 \begin{table}[t]
 \centering
 \caption{Summary of the ten certified metric cores in \texttt{MetricCores.lean}, with prescribed $u$-distances $u_\alpha = d(v_0, v_\alpha)$ ($v_0 = u$, $v_1 = v$).}
 \label{tab:cores}
 \small
-\begin{tabular}{@{}lccclcc@{}}
+\begin{tabular}{@{}lccclc@{}}
 \toprule
 Core ID & $m$ & $D$ & Target $k$ & Prescribed $u$-distances $(u_0, \dots, u_{m-1})$ & Tree leaves \\
 \midrule
-\texttt{D4\_8}   & $8$  & $4$ & $8$  & $(0, 4, 1, 1, 2, 2, 3, 3)$       & $40$  \\
-\texttt{D4\_9\_1} & $9$  & $4$ & $11$ & $(0, 4, 1, 1, 2, 2, 3, 3, 1)$    & $64$  \\
-\texttt{D4\_9\_2} & $9$  & $4$ & $11$ & $(0, 4, 1, 1, 2, 2, 3, 3, 2)$    & $86$  \\
-\texttt{D4\_9\_3} & $9$  & $4$ & $11$ & $(0, 4, 1, 1, 2, 2, 3, 3, 3)$    & $127$ \\
-\texttt{D4\_9\_4} & $9$  & $4$ & $11$ & $(0, 4, 1, 1, 2, 2, 3, 3, 4)$    & $41$  \\
-\texttt{D5\_10}  & $10$ & $5$ & $13$ & $(0, 5, 1, 1, 2, 2, 3, 3, 4, 4)$ & $58$  \\
-\texttt{D6\_10}  & $10$ & $6$ & $17$ & $(0, 6, 1, 1, 2, 2, 4, 4, 5, 5)$ & $122$ \\
+\texttt{D4\_8}   & $8$  & $4$ & $8$  & $(0, 4, 1, 1, 2, 2, 3, 3)$       & $84$  \\
+\texttt{D4\_9\_1} & $9$  & $4$ & $11$ & $(0, 4, 1, 1, 2, 2, 3, 3, 1)$    & $41$  \\
+\texttt{D4\_9\_2} & $9$  & $4$ & $11$ & $(0, 4, 1, 1, 2, 2, 3, 3, 2)$    & $64$  \\
+\texttt{D4\_9\_3} & $9$  & $4$ & $11$ & $(0, 4, 1, 1, 2, 2, 3, 3, 3)$    & $110$ \\
+\texttt{D4\_9\_4} & $9$  & $4$ & $11$ & $(0, 4, 1, 1, 2, 2, 3, 3, 4)$    & $15$  \\
+\texttt{D5\_10}  & $10$ & $5$ & $13$ & $(0, 5, 1, 1, 2, 2, 3, 3, 4, 4)$ & $61$  \\
+\texttt{D6\_10}  & $10$ & $6$ & $17$ & $(0, 6, 1, 1, 2, 2, 4, 4, 5, 5)$ & $142$ \\
 \texttt{D7\_10}  & $10$ & $7$ & $19$ & $(0, 7, 1, 1, 3, 3, 5, 5, 6, 6)$ & $146$ \\
-\texttt{D8\_10}  & $10$ & $8$ & $19$ & $(0, 8, 1, 1, 3, 3, 5, 5, 7, 7)$ & $70$  \\
-\texttt{D9\_8}   & $8$  & $9$ & $6$  & $(0, 9, 1, 1, 4, 4, 8, 8)$       & $2$   \\
+\texttt{D8\_10}  & $10$ & $8$ & $19$ & $(0, 8, 1, 1, 3, 3, 5, 5, 7, 7)$ & $92$  \\
+\texttt{D9\_8}   & $8$  & $9$ & $6$  & $(0, 9, 1, 1, 4, 4, 8, 8)$       & $1$   \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{proposition}[Skeleton Lower Bound]\label{prop:skeleton}
-For every $D \ge 5$, $\noncol(G[S]) \ge 4D - 7$; for $D = 4$, $\noncol(G[S]) \ge 8$.
+For every $D \ge 5$, $\noncol_G(S) \ge 4D - 7$; for $D = 4$, $\noncol_G(S) \ge 8$.
 \end{proposition}
 
 \begin{proof}
-For $D = 4$, core \texttt{D4\_8} on $S$ gives $\noncol(G[S]) \ge 8$.
+For $D = 4$, core \texttt{D4\_8} on $S$ gives $\noncol_G(S) \ge 8$.
 For $5 \le D \le 10$, we apply Lemma~\ref{lem:hybrid} with the following parameters:
 \begin{itemize}[leftmargin=2em]
   \item $D = 5$: $L_{\mathrm{c}} = \{1, 2, 3, 4\}$ (\texttt{D5\_10} gives $13 \ge 4 \cdot 5 - 7 = 13$).
@@ -482,7 +483,7 @@ Finally, for all $D \ge 11$, take $L_{\mathrm{c}} = \emptyset$, $L_{\mathrm{s}} 
   P_{\mathrm{x}} = \bigl(\{1\} \times [3, D - 2]\bigr) \cup \bigl(\{2\} \times ([5, D - 1] \setminus \{D - 2\})\bigr) \cup \bigl(\{3\} \times ([7, D - 1] \setminus \{D - 3\})\bigr).
 \]
 Since $D \ge 11$, we have $D - 2 \in [5, D - 1]$ and $D - 3 \in [7, D - 1]$, so $|P_{\mathrm{x}}| = (D - 4) + (D - 6) + (D - 8) = 3D - 18$.
-By Lemma~\ref{lem:hybrid}, $\noncol(G[S]) \ge (D - 2) + 2(3D - 18) = 7D - 38 \ge 4D - 7$ (since $3D \ge 33 > 31$).
+By Lemma~\ref{lem:hybrid}, $\noncol_G(S) \ge (D - 2) + 2(3D - 18) = 7D - 38 \ge 4D - 7$ (since $3D \ge 33 > 31$).
 \end{proof}
 
 \subsection{Extra vertices outside \texorpdfstring{$S$}{S} and completion of Theorems~\ref{thm:2conn} and~\ref{thm:main}}
@@ -516,15 +517,15 @@ Assume now that $G$ is $2$-connected on $n \ge 8$ vertices with $D = \diam(G) \g
 
 \smallskip\noindent\textbf{Case 1: $D \ge 5$.}
 Then $n \ge |S| = 2D \ge 10$.
-By Proposition~\ref{prop:skeleton} and Lemma~\ref{lem:marginal}(i)--(iii), the disjoint union $\mathcal{N}(S) \sqcup \bigsqcup_{x \in V \setminus S} \mathcal{E}(x)$ gives
+By Proposition~\ref{prop:skeleton} and Lemma~\ref{lem:marginal}(i)--(iii), the disjoint union $\mathcal{N}_G(S) \sqcup \bigsqcup_{x \in V \setminus S} \mathcal{E}(x)$ gives
 \[
   \noncol(G) \ge (4D - 7) + 2(n - 2D) = 2n - 7 > 2(n - 4).
 \]
 
 \smallskip\noindent\textbf{Case 2: $D = 4$.}
-Here $|S| = 8$, and Proposition~\ref{prop:skeleton} gives $\noncol(G) \ge \noncol(G[S]) \ge 8$, settling $n = 8$.
+Here $|S| = 8$, and Proposition~\ref{prop:skeleton} gives $\noncol(G) \ge \noncol_G(S) \ge 8$, settling $n = 8$.
 Suppose $n \ge 9$.
-For any $x_0 \in V \setminus S$, $d(u, x_0) \in \{1, 2, 3, 4\}$, so applying the corresponding $9$-vertex core \texttt{D4\_9\_1}--\texttt{D4\_9\_4} (Table~\ref{tab:cores}) to $S \cup \{x_0\}$ gives $\noncol(G[S \cup \{x_0\}]) \ge 11$.
+For any $x_0 \in V \setminus S$, $d(u, x_0) \in \{1, 2, 3, 4\}$, so applying the corresponding $9$-vertex core \texttt{D4\_9\_1}--\texttt{D4\_9\_4} (Table~\ref{tab:cores}) to $S \cup \{x_0\}$ gives $\noncol_G(S \cup \{x_0\}) \ge 11$.
 Define the antipodal $M_2$-subset
 \[
   Q = \bigl\{y \in V \setminus S : d(u, y) = 2,\ d(a_2, b_2) = 4,\ d(y, a_2) = 4,\ d(y, b_2) = 4\bigr\}.
@@ -539,7 +540,7 @@ Since $y \notin Q$, at least one of $d(y, a_2), d(y, b_2)$ is $\le 3$:
 \end{itemize}
 Hence $|\mathcal{E}(y)| \ge 2$ for every $y \in (V \setminus S) \setminus Q$.
 
-If $Q = \emptyset$, choose any $x_0 \in V \setminus S$: combining $\noncol(G[S \cup \{x_0\}]) \ge 11$ ($T \setminus S \subseteq \{x_0\}$) with $\mathcal{E}(y)$ for all $y \in (V \setminus S) \setminus \{x_0\}$ ($n - 9$ vertices) yields $\noncol(G) \ge 11 + 2(n - 9) = 2n - 7$.
+If $Q = \emptyset$, choose any $x_0 \in V \setminus S$: combining $\noncol_G(S \cup \{x_0\}) \ge 11$ ($T \setminus S \subseteq \{x_0\}$) with $\mathcal{E}(y)$ for all $y \in (V \setminus S) \setminus \{x_0\}$ ($n - 9$ vertices) yields $\noncol(G) \ge 11 + 2(n - 9) = 2n - 7$.
 If $Q \ne \emptyset$, put $q = |Q| \ge 1$ and choose $x_0 \in Q$.
 We count four families separated by $T \setminus S$:
 \begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
@@ -573,7 +574,7 @@ In particular, at $n = 8$, $\max_{\delta(G)\ge 2} \Int(G) = 76$ ($\min \noncol(G
 \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
   \item $D_8$ ($\diam = 5$, $|E| = 9$, the unique maximizer with a cut vertex);
   \item the five graphs $K_{4,4} - k K_2$ for $k \in \{0, 1, 2, 3, 4\}$ ($|E| = 16 - k$; $k = 0$ has $\diam = 2$, and $1 \le k \le 4$ have $\diam = 3$, with $K_{4,4} - 4K_2 \cong Q_3$, the $3$-dimensional hypercube);
-  \item three $2$-connected bipartite graphs of diameter~$4$: the cycle $C_8$ ($|E| = 8$), the complete layered bipartite graph $L(1, 2, 2, 2, 1)$ ($|E| = 12$, joining consecutive layers of sizes $1, 2, 2, 2, 1$ completely), and $L(1, 2, 2, 2, 1) - 2K_2$ obtained by deleting a $2$-matching between the two middle layers of size~$2$ ($|E| = 10$, equivalently $C_8$ with two opposite $4$-cycle chords).
+  \item three $2$-connected bipartite graphs of diameter~$4$: the cycle $C_8$ ($|E| = 8$), the complete layered bipartite graph $L(1, 2, 2, 2, 1)$ ($|E| = 12$, joining consecutive layers of sizes $1, 2, 2, 2, 1$ completely), and the $4$-rung ladder $P_2 \square P_4$ ($|E| = 10$, equivalently $C_8$ with two opposite $4$-cycle chords, or $L(1, 2, 2, 2, 1)$ minus one edge between the first two size-$2$ layers and one vertex-disjoint edge between the last two size-$2$ layers).
 \end{enumerate}
 \end{proposition}
 
@@ -591,21 +592,21 @@ $4$ & $0$ & $10$ & $1$ & $C_4$ \\
 $5$ & $1$ & $19$ & $1$ & $K_{2,3}$ \\
 $6$ & $2$ & $33$ & $4$ & $K_{3,3} - k K_2$ ($0 \le k \le 3$; $K_{3,3} - 3K_2 \cong C_6$) \\
 $7$ & $5$ & $51$ & $4$ & $K_{3,4} - k K_2$ ($0 \le k \le 3$) \\
-$8$ & $8$ & $76$ & $9$ & $D_8$;\ $K_{4,4} - k K_2$ ($0 \le k \le 4$);\ $C_8$;\newline $L(1,2,2,2,1)$;\ $L(1,2,2,2,1) - 2K_2$ \\
+$8$ & $8$ & $76$ & $9$ & $D_8$;\ $K_{4,4} - k K_2$ ($0 \le k \le 4$);\ $C_8$;\newline $L(1,2,2,2,1)$;\ $P_2 \square P_4$ \\
 $\ge 9$ & $2(n-4)$ & $\frac{n^3-n}{6} - 2(n-4)$ & $1$ & $D_n$ (Theorem~\ref{thm:main}) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{proof}
-For $3 \le n \le 7$, exhaustive evaluation over all non-isomorphic connected graphs on $n$ vertices with $\delta(G) \ge 2$ (from McKay's $7$-vertex graph atlas; $1, 3, 11, 61, 507$ graphs for $n = 3, 4, 5, 6, 7$) confirms the minima $1, 0, 1, 2, 5$ and exact equality families in~\eqref{eq:kab-matching}.
+For $3 \le n \le 7$, exhaustive evaluation over all non-isomorphic connected graphs on $n$ vertices with $\delta(G) \ge 2$ (from standard catalogs of small connected graphs; $1, 3, 11, 61, 507$ graphs for $n = 3, 4, 5, 6, 7$) confirms the minima $1, 0, 1, 2, 5$ and exact extremal families in Table~\ref{tab:smalln} (matching~\eqref{eq:kab-matching} for $n \in \{6, 7\}$).
 For $n = 8$, every connected $8$-vertex graph $G$ with $\delta(G) \ge 2$ arises by adding a vertex $v_8$ of degree $\ge 2$ to a $7$-vertex graph $H$ having no isolated vertices, joining $v_8$ to all degree-$1$ vertices of $H$ and at least one vertex in every connected component of $H$; exhaustive enumeration with Weisfeiler--Lehman and VF2 isomorphism deduplication yields the nine extremal graphs listed in~(i)--(iii).
 Moreover, our Lean~4 theorem \texttt{k44\_extremal\_noniso\_at\_eight} formally certifies without enumeration that $K_{4,4}$ is $2$-connected, non-isomorphic to $D_8$, and satisfies $\Int(K_{4,4}) = \Int(D_8) = 76$.
 \end{proof}
 
 \section{Formal Verification in Lean~4}\label{sec:lean}
 
-All general results of this paper ($n \ge 8$ and $n \ge 9$, together with the $n = 8$ non-uniqueness witness $K_{4,4}$) have been formalized in \textbf{Lean~4} (\texttt{v4.34.0-rc2}) on top of \textbf{Mathlib}~\cite{Lean4,Mathlib}.
+All general results of this paper ($n \ge 8$ and $n \ge 9$, together with the $n = 8$ non-uniqueness witness $K_{4,4}$) have been formalized in \textbf{Lean~4} (\texttt{v4.36.0}) on top of \textbf{Mathlib}~\cite{Lean4,Mathlib}.
 Table~\ref{tab:lean} records the correspondence between the mathematical statements in this paper and their machine-checked Lean~4 declarations.
 
 \begin{table}[t]
@@ -628,7 +629,7 @@ Thm.~\ref{thm:cutvertex} & \texttt{CutVertex.lean} & \texttt{noncollinearCount\_
 Lem.~\ref{lem:cone} & \texttt{TwoConnected.lean} & \texttt{exists\_nc\_in\_cone} \\
 Lem.~\ref{lem:hybrid} & \texttt{TwoConnected.lean} & \texttt{skeleton\_hybrid\_bound} \\
 Table~\ref{tab:cores} & \texttt{MetricCores.lean} & \texttt{core\_D4\_8},\ \texttt{core\_D4\_9\_1..4},\ \texttt{core\_D5\_10..D9\_8} \\
-Prop.~\ref{prop:skeleton} & \texttt{TwoConnected.lean} & \texttt{skeleton\_nc\_ge\_of\_diam\_ge\_five} \\
+Prop.~\ref{prop:skeleton} & \texttt{TwoConnected.lean} & \texttt{skeleton\_nc\_ge\_of\_diam\_ge\_five} ($D \ge 5$),\newline \texttt{core\_D4\_8} ($D = 4$, in \texttt{MetricCores.lean}) \\
 Thm.~\ref{thm:2conn} & \texttt{MainTheorems.lean} & \texttt{noncollinearCount\_twoConnected} \\
 Thm.~\ref{thm:main} ($n \ge 8$) & \texttt{MainTheorems.lean} & \texttt{max\_intervalIndex\_noPendantVertices} \\
 Thm.~\ref{thm:main} ($n \ge 9$) & \texttt{MainTheorems.lean} & \texttt{unique\_max\_intervalIndex\_noPendantVertices} \\
@@ -643,7 +644,7 @@ Two engineering choices keep the formalization completely transparent and trust-
   Across the $756$ leaves of the ten decision trees in Table~\ref{tab:cores}, all $10{,}937$ clause applications were minimized via integer linear programming to $3{,}856$ canonical pure-$\mathbb{N}$ lemmas (\texttt{MetricCoresLemmas1.lean} and \texttt{MetricCoresLemmas2.lean}), each closed directly by Lean's kernel-checked \texttt{omega} tactic.
   Disjointness of clauses at each leaf is discharged by a constructive list-induction theorem (\texttt{card\_nc\_ge\_of\_groups}) using kernel reduction only.
   \item \emph{Axiom audit.}
-  Running \texttt{\#print axioms} (\texttt{IntervalIndex/AxiomAudit.lean}) on every theorem in Table~\ref{tab:lean} confirms that the entire formalization depends solely on Lean's three standard classical axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorryAx}, zero custom axioms, and zero \texttt{Lean.ofReduceBool}.
+  Running \texttt{\#print axioms} (\texttt{IntervalIndex/AxiomAudit.lean}) on every main theorem in Table~\ref{tab:lean} (transitively covering all intermediate lemmas and all ten metric cores) confirms that the entire formalization depends solely on Lean's three standard classical axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorryAx}, zero custom axioms, and zero \texttt{Lean.ofReduceBool}.
 \end{enumerate}
 
 \section*{Acknowledgements}
@@ -665,7 +666,7 @@ The author declares no competing financial or non-financial interests.
 \bibitem{DA}
 A.~Alochukwu and P.~Dankelmann,
 Wiener index in graphs with given minimum degree and maximum degree,
-\emph{Discrete Math.\ Theor.\ Comput.\ Sci.}\ \textbf{23} (2021), \#11.
+\emph{Discrete Math.\ Theor.\ Comput.\ Sci.}\ \textbf{23}:1 (2021), \#11.
 
 \bibitem{BDHKS}
 S.~Bessy, F.~Dross, K.~Hri\v{n}\'{a}kov\'{a}, M.~Knor, and R.~\v{S}krekovski,
