@@ -1,0 +1,742 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\usetikzlibrary{positioning,calc}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Int}{\mathrm{Int}}
+\newcommand{\col}{\mathrm{col}}
+\newcommand{\noncol}{\mathrm{noncol}}
+\newcommand{\diam}{\mathrm{diam}}
+\newcommand{\midL}{\mathrm{mid}}
+
+\setlength{\emergencystretch}{1.5em}
+
+\title[Maximum Interval Index Without Pendant Vertices]{Extremal Graphs Without Pendant Vertices for the Maximum Interval Index}
+
+\author{Ying Chen}
+\address{Independent Researcher, Wuhan, Hubei 430000, China}
+\email{yingchen066@gmail.com}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-1483-7524}{0009-0006-1483-7524}.}
+
+\subjclass[2020]{Primary 05C12; Secondary 05C35, 68V20}
+\keywords{Interval index, Wiener index, geodesic interval, metric betweenness, extremal graph, dumbbell graph, Lean~4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+For a connected graph $G = (V, E)$, the \emph{interval index} is defined by
+$\Int(G) = \sum_{\{u,v\} \subseteq V} (|I_G(u,v)| - 1)$, where
+$I_G(u,v) = \{w \in V : d_G(u,w) + d_G(w,v) = d_G(u,v)\}$ is the geodesic interval between $u$ and $v$.
+Recently, Knor, Sedlar, and \v{S}krekovski (\texttt{arXiv:2610.39966}) proved that among connected graphs on $n \ge 31$ vertices without pendant vertices ($\delta(G) \ge 2$), the maximum interval index equals $(n^3 - n)/6 - 2(n - 4)$ and is attained by the dumbbell graph $D_n$ consisting of two $4$-cycles joined by a path of length $n - 7$; they left open the regime $8 \le n \le 30$ (Problem~10(a)) and the characterization of those $n \ge 9$ for which $D_n$ is the unique extremal graph (Problems~2 and~10(b)).
+
+In this paper, we completely and unconditionally resolve all of these problems for every order~$n$.
+We prove that for every $n \ge 8$ and every connected $n$-vertex graph $G$ with $\delta(G) \ge 2$,
+\[
+  \Int(G) \le \frac{n^3 - n}{6} - 2(n - 4),
+\]
+and that for every $n \ge 9$, equality holds \emph{if and only if} $G \cong D_n$.
+Two ingredients drive this sharp threshold: (i)~every $2$-connected graph $G$ on $n \ge 9$ vertices satisfies the strict non-collinear triple bound $\noncol(G) > 2(n - 4)$ across all diameters (with $\noncol(G) \ge 2n - 7$ whenever $\diam(G) \ge 4$), and (ii)~among connected $n$-vertex graphs ($n \ge 8$) with $\delta(G) \ge 2$ that possess a cut vertex, $\noncol(G) = 2(n - 4)$ holds if and only if $G \cong D_n$.
+For $n = 8$, we show that $\max_{\delta(G)\ge 2} \Int(G) = 76$ is attained by exactly nine non-isomorphic graphs ($D_8$, the five graphs $K_{4,4} - k K_2$ for $0 \le k \le 4$ including the $3$-cube $Q_3$, $C_8$, the complete layered bipartite graph $L(1,2,2,2,1)$, and the $4$-rung ladder $P_2 \square P_4$), and we classify all extremal graphs for $3 \le n \le 7$.
+All main theorems for $n \ge 8$ and $n \ge 9$ have been formally verified in the Lean~4 theorem prover using Mathlib with zero \texttt{sorry} declarations and only standard classical axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $G = (V, E)$ be a finite, simple, connected graph on $n = |V|$ vertices, and write $d_G(u, v)$ (or simply $d(u, v)$) for the shortest-path distance between $u, v \in V$.
+Following Mulder~\cite{Mulder} and Nebesk\'{y}~\cite{Nebesky}, the \emph{geodesic interval} between $u$ and $v$ is
+\[
+  I_G(u, v) = \{w \in V : d_G(u, w) + d_G(w, v) = d_G(u, v)\}.
+\]
+Motivated by classical extremal theory for the Wiener index $W(G) = \sum_{\{u,v\} \subseteq V} d_G(u,v)$~\cite{Wiener,KST,BDKS,BDHKS,DA} and related path-counting invariants~\cite{KSZ,KSY1,KSY2}, Knor, Kovijani\'{c} Vuki\'{c}evi\'{c}, \v{S}krekovski, Do\v{s}ljak, Dimitrov, Popivoda, Vujo\v{s}evi\'{c}, and Sedlar~\cite{IntervalIndex} recently introduced the \emph{interval index}
+\[
+  \Int(G) = \sum_{\{u, v\} \subseteq V} \bigl(|I_G(u, v)| - 1\bigr).
+\]
+Whenever $G$ is a tree, $|I_G(u, v)| - 1 = d_G(u, v)$ for every pair $\{u, v\}$, so $\Int(G) = W(G)$.
+For general connected graphs, however, multiple shortest paths enlarge $|I_G(u, v)|$; for example, $\Int(C_4) = \Int(P_4) = 10 > 8 = W(C_4)$, and joining two triangles by a path yields a strictly smaller interval index for $n \ge 8$ than joining two $4$-cycles by a path~\cite{KSS26}.
+
+In~\cite{IntervalIndex}, the authors posed two central extremal questions: characterizing the graphs maximizing $\Int(G)$ over all connected $n$-vertex graphs, and characterizing the maximizers among connected $n$-vertex graphs without pendant vertices, i.e., satisfying $\delta(G) \ge 2$ (Problem~2 of~\cite{KSS26}).
+In a recent preprint, Knor, Sedlar, and \v{S}krekovski~\cite{KSS26} settled the unconstrained conjecture completely ($\Int(G) \le (n^3 - n)/6$, with equality uniquely for $P_n$ except for $C_4$ at $n = 4$) by rewriting $\Int(G)$ in terms of metric betweenness on vertex triples.
+Say that $y \in V$ lies \emph{strictly between} $x$ and $z$ if $x, y, z$ are pairwise distinct and $d(x, y) + d(y, z) = d(x, z)$.
+An unordered $3$-subset $T = \{x, y, z\} \subseteq V$ is \emph{collinear} if one of its vertices lies strictly between the other two, and \emph{non-collinear} otherwise.
+Writing $\col(G)$ and $\noncol(G)$ for the numbers of collinear and non-collinear $3$-subsets of $V$, Lemma~2 of~\cite{KSS26} establishes the exact identity
+\begin{equation}\label{eq:identity}
+  \Int(G) = \binom{n}{2} + \col(G) = \frac{n^3 - n}{6} - \noncol(G).
+\end{equation}
+Thus maximizing $\Int(G)$ is equivalent to minimizing $\noncol(G)$.
+
+For $n \ge 8$, let $D_n$ denote the \emph{dumbbell graph} obtained by taking two vertex-disjoint $4$-cycles $(a_1', w_1, a_1, w_1')$ and $(a_2, w_2, a_2', w_2')$ and joining $a_1$ to $a_2$ by a path of length $n - 7$ (so that $a_1 a_2 \in E(D_8)$ when $n = 8$; see Figure~\ref{fig:dumbbell}).
+One readily checks that $\delta(D_n) = 2$ and $\noncol(D_n) = 2(n - 4)$.
+Knor, Sedlar, and \v{S}krekovski~\cite{KSS26} proved that $\noncol(G) \ge 2(n - 4)$ holds for all connected $n$-vertex graphs with $\delta(G) \ge 2$ and $n \ge 31$, and formulated the following open problem.
+
+\begin{problem}[{\cite[Problem~10]{KSS26}}]\label{prob:kss}
+Determine the maximum interval index of a connected graph on $n$ vertices without pendant vertices for the remaining values $8 \le n \le 30$. In particular:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+  \item decide whether $\noncol(G) \ge 2(n - 4)$ holds for every $2$-connected graph $G$ of diameter at least~$4$ on $8 \le n \le 30$ vertices;
+  \item determine the values $n \ge 9$ for which the dumbbell $D_n$ is the unique graph without pendant vertices maximizing the interval index.
+\end{enumerate}
+\end{problem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  vertex/.style={circle, draw=black, fill=white, inner sep=1.8pt, minimum size=5.5pt},
+  every label/.style={font=\small}
+]
+  \node[vertex, label=left:$a_1'$] (a1p) at (0, 0) {};
+  \node[vertex, label=above:$w_1$] (w1)  at (1.05, 0.8) {};
+  \node[vertex, label=below:$w_1'$] (w1p) at (1.05, -0.8) {};
+  \node[vertex, label=above:$a_1$] (a1)  at (2.1, 0) {};
+  \node[vertex, label=above:$z_1$] (z1)  at (3.3, 0) {};
+  \node[vertex, label=above:$z_{n-8}$] (zk) at (5.3, 0) {};
+  \node[vertex, label=above:$a_2$] (a2)  at (6.5, 0) {};
+  \node[vertex, label=above:$w_2$] (w2)  at (7.55, 0.8) {};
+  \node[vertex, label=below:$w_2'$] (w2p) at (7.55, -0.8) {};
+  \node[vertex, label=right:$a_2'$] (a2p) at (8.6, 0) {};
+
+  \draw[thick] (a1p) -- (w1) -- (a1) -- (w1p) -- (a1p);
+  \draw[thick] (a1) -- (z1);
+  \draw[thick, dashed] (z1) -- (zk);
+  \draw[thick] (zk) -- (a2);
+  \draw[thick] (a2) -- (w2) -- (a2p) -- (w2p) -- (a2);
+\end{tikzpicture}
+\caption{The dumbbell graph $D_n$ ($n \ge 8$), consisting of two induced $4$-cycles joined by a chordless spine path $a_1$--$a_2$ of length $n - 7$ ($n - 6$ spine vertices). Its non-collinear triples are precisely $\{w_1, w_1', z\}$ for $z \notin \{a_1', w_1, w_1', a_1\}$ and $\{w_2, w_2', z\}$ for $z \notin \{a_2, w_2, w_2', a_2'\}$, giving $\noncol(D_n) = 2(n - 4)$.}
+\label{fig:dumbbell}
+\end{figure}
+
+In this paper, we resolve Problem~\ref{prob:kss}(a) and~(b)---and consequently~\cite[Problem~2]{KSS26}---unconditionally for every $n$.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Let $G$ be a connected graph on $n \ge 8$ vertices without pendant vertices ($\delta(G) \ge 2$). Then
+\begin{equation}\label{eq:main-bound}
+  \noncol(G) \ge 2(n - 4) \qquad \text{and} \qquad \Int(G) \le \frac{n^3 - n}{6} - 2(n - 4),
+\end{equation}
+with equality attained by the dumbbell graph $D_n$.
+Moreover, for every $n \ge 9$, equality holds in~\eqref{eq:main-bound} \emph{if and only if} $G \cong D_n$.
+\end{theorem}
+
+Theorem~\ref{thm:main} is deduced from two sharp structural theorems governing $2$-connected graphs and graphs with a cut vertex.
+
+\begin{theorem}[$2$-Connected Strictness]\label{thm:2conn}
+Let $G$ be a $2$-connected graph on $n \ge 8$ vertices. Then $\noncol(G) \ge 2(n - 4)$, and if $n \ge 9$, then strictly $\noncol(G) > 2(n - 4)$.
+More precisely:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item if $\diam(G) \le 3$, then $24\,\noncol(G) \ge n(n-2)(n-4)$ for even $n$ and $24\,\noncol(G) \ge n(n-1)(n-5)$ for odd $n$, both strictly exceeding $48(n - 4)$ whenever $n \ge 9$;
+  \item if $\diam(G) \ge 4$, then $\noncol(G) \ge 8$ for $n = 8$ and $\noncol(G) \ge 2n - 7 > 2(n - 4)$ for every $n \ge 9$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Cut-Vertex Uniqueness]\label{thm:cutvertex}
+Let $G$ be a connected graph on $n \ge 8$ vertices with $\delta(G) \ge 2$ that is not $2$-connected.
+Then $\noncol(G) \ge 2(n - 4)$, with equality $\noncol(G) = 2(n - 4)$ if and only if $G \cong D_n$.
+\end{theorem}
+
+\subsection*{Proof overview}
+Why did~\cite{KSS26} require $n \ge 31$ in the $2$-connected case of diameter $D \ge 4$?
+Their proof extracted vertices along two internally disjoint $u$--$v$ paths $P, Q$ of lengths $D \le |E(P)| \le |E(Q)|$; when $|E(Q)|$ exceeds $D$, distances along $Q$ need not align with $u$-spheres, introducing quadratic slack terms that only surpass $2(n - 4)$ for $D \ge 15$ or $n \ge 31$.
+Our key conceptual shift in Section~\ref{sec:2conn} is to replace path decomposition by a \emph{pure $u$-sphere skeleton}
+\[
+  S = \{u, v\} \cup \bigcup_{i=1}^{D-1} \{a_i, b_i\}, \qquad d(u, a_i) = d(u, b_i) = i \quad (a_i \ne b_i),
+\]
+of exact order $|S| = 2D \le n$.
+Inside $S$, every cross-level pair $(i, j)$ satisfying $1 \le i$, $2i < j \le D - 1$, and $i + j \ne D$ contributes \emph{two} disjoint non-collinear triples via $5$-triple cones on $\{u, v, a_i, b_i, q\}$ ($q \in \{a_j, b_j\}$).
+Combining disjoint cones with single-level pairs yields an analytical bound of $7D - 38 \ge 4D - 7$ non-collinear triples inside $S$ for all $D \ge 11$ (and $34 \ge 33$ at $D = 10$).
+For $4 \le D \le 9$, pure metric decision trees on $8$- to $10$-vertex sub-skeletons certify that $S$ contains at least $4D - 7$ non-collinear triples (with respect to the ambient metric $d_G$) for $5 \le D \le 9$ and at least $8$ for $D = 4$.
+Every extra vertex $x \in V \setminus S$ then contributes at least $2$ non-collinear triples meeting $V \setminus S$ only at $x$ (augmented at $D = 4, n \ge 9$ by an antipodal $M_2$-set analysis), giving $\noncol(G) \ge (4D - 7) + 2(n - 2D) = 2n - 7$ for all $n \ge 9$.
+
+In Section~\ref{sec:cutvertex}, we avoid block-cut trees and Menger's theorem altogether by introducing minimal cut-lobes $(S_1, a_1)$ and $(S_2, a_2)$, proving isometric $2$-connectivity of $G[S_i \cup \{a_i\}]$, characterizing equality $|\mathcal{T}(S_i)| = n - 4$ as forcing an induced $C_4$-wing, and showing that collinearity of $\{a_1', a_2', z\}$ across $z \in V \setminus (S_1 \cup S_2)$ forces $G \cong D_n$.
+Section~\ref{sec:smalln} classifies all extremal graphs for $3 \le n \le 8$, and Section~\ref{sec:lean} describes our complete Lean~4 + Mathlib formalization.
+
+\section{Preliminaries, Small Diameter, and the Dumbbell Graph}\label{sec:prelim}
+
+Throughout, $G = (V, E)$ is a finite, simple, connected graph on $n = |V|$ vertices.
+
+\begin{lemma}[{\cite[Lemmas~1 and~2]{KSS26}}]\label{lem:identity}
+Let $G = (V, E)$ be a connected graph on $n$ vertices.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item Among any three pairwise distinct vertices $x, y, z \in V$, at most one lies strictly between the other two.
+  \item Every unordered pair $\{u, v\} \subseteq V$ satisfies $|I_G(u, v)| - 1 = 1 + |I_G(u, v) \setminus \{u, v\}|$. Summing over all $\{u, v\} \subseteq V$ yields~\eqref{eq:identity}, or equivalently $6\,\Int(G) + 6\,\noncol(G) = n^3 - n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)~If $d(x, y) + d(y, z) = d(x, z)$ and $d(x, z) + d(z, y) = d(x, y)$ with $y \ne z$, adding gives $2\,d(y, z) = 0$, impossible in a connected graph.
+(ii)~Since $u, v \in I_G(u, v)$, $|I_G(u, v)| - 1 = 1 + |I_G(u, v) \setminus \{u, v\}|$.
+By~(i), mapping each collinear $3$-subset $T \subseteq V$ to $(w, T \setminus \{w\})$, where $w \in T$ is its unique strict midpoint, bijects the collinear $3$-subsets onto $\{(w, \{u, v\}) : w \in I_G(u, v) \setminus \{u, v\}\}$.
+Hence $\Int(G) = \binom{n}{2} + \col(G) = \binom{n}{2} + \binom{n}{3} - \noncol(G) = (n^3 - n)/6 - \noncol(G)$.
+\end{proof}
+
+\begin{proposition}[{\cite[Proposition~4]{KSS26}}]\label{prop:dumbbell}
+For every $n \ge 8$, the dumbbell graph $D_n$ is connected, satisfies $\delta(D_n) = 2$, is not $2$-connected, and satisfies $\noncol(D_n) = 2(n - 4)$ and $\Int(D_n) = (n^3 - n)/6 - 2(n - 4)$.
+\end{proposition}
+
+\begin{proof}
+With the labeling of Figure~\ref{fig:dumbbell}, define $\pi : V(D_n) \to \{0, 1, \dots, n - 3\}$ by $\pi(a_1') = 0$, $\pi(w_1) = \pi(w_1') = 1$, mapping the $n - 6$ spine vertices from $a_1$ to $a_2$ in path order to $2, 3, \dots, n - 5$, $\pi(w_2) = \pi(w_2') = n - 4$, and $\pi(a_2') = n - 3$.
+For all distinct $x, y \in V(D_n)$,
+\[
+  d_{D_n}(x, y) = \begin{cases}
+    2 & \text{if } \{x, y\} = \{w_1, w_1'\} \text{ or } \{x, y\} = \{w_2, w_2'\},\\
+    |\pi(x) - \pi(y)| & \text{otherwise.}
+  \end{cases}
+\]
+Any $3$-subset on which $\pi$ is injective inherits linear distances $|\pi(x) - \pi(y)|$ and is collinear.
+Since the only non-singleton fibers of $\pi$ are $\{w_1, w_1'\}$ and $\{w_2, w_2'\}$, any non-collinear triple has the form $\{w_1, w_1', z\}$ or $\{w_2, w_2', z\}$.
+For $z \in \{a_1', a_1\}$, $d(w_1, z) + d(z, w_1') = 1 + 1 = 2 = d(w_1, w_1')$, so $\{w_1, w_1', z\}$ is collinear; for each of the remaining $n - 4$ vertices $z \notin \{a_1', w_1, w_1', a_1\}$, we have $\pi(z) \ge 3$, so $d(w_1, z) = d(w_1', z) = \pi(z) - 1 \ge 2$ while $d(w_1, w_1') = 2$, making $\{w_1, w_1', z\}$ non-collinear (its distances $(2, \ell, \ell)$ with $\ell \ge 2$ satisfy $2 + \ell > \ell$ and $2\ell \ge 4 > 2$).
+Symmetrically, $\{w_2, w_2', z\}$ is non-collinear if and only if $z \notin \{a_2, w_2, w_2', a_2'\}$ ($n - 4$ triples).
+These two $(n-4)$-element families are disjoint because $\{w_1, w_1'\} \cap \{w_2, w_2'\} = \emptyset$, so $\noncol(D_n) = 2(n - 4)$.
+\end{proof}
+
+We next strengthen~\cite[Theorem~7]{KSS26} by recording strictness for every $n \ge 9$.
+
+\begin{theorem}[Diameter at most~$3$]\label{thm:diam3}
+Let $G = (V, E)$ be a connected graph on $n \ge 8$ vertices with $\diam(G) \le 3$. Then
+\[
+  24\,\noncol(G) \ge \begin{cases}
+    n(n - 2)(n - 4) & \text{if } n \text{ is even,}\\
+    n(n - 1)(n - 5) & \text{if } n \text{ is odd.}
+  \end{cases}
+\]
+In particular, $\noncol(G) \ge 2(n - 4)$ for all $n \ge 8$, and $\noncol(G) > 2(n - 4)$ for all $n \ge 9$.
+\end{theorem}
+
+\begin{proof}
+Suppose $T = \{u, x, v\}$ has $x$ strictly between $u$ and $v$.
+Since $1 \le d(u, x), d(x, v)$ and $d(u, x) + d(x, v) = d(u, v) \le 3$, the distances $(d(u, x), d(x, v))$ must be $(1, 1)$, $(1, 2)$, or $(2, 1)$.
+In case $(1, 1)$, both $u$ and $v$ lie in $N_G(x)$ while $u \notin N_G(v)$ (as $d(u, v) = 2$). Counting ordered triples $(y, a, b)$ with $a \in N_G(y)$ and $b \in V \setminus (\{y\} \cup N_G(y))$:
+\begin{itemize}[leftmargin=2em]
+  \item if $(d(u, x), d(x, v)) = (1, 1)$, then $(u, x, v)$ and $(v, x, u)$ are two distinct such triples ($x \in N_G(u), v \notin N_G(u)$ and $x \in N_G(v), u \notin N_G(v)$);
+  \item if $(d(u, x), d(x, v)) = (1, 2)$, then $(x, u, v)$ and $(u, x, v)$ are two distinct such triples ($u \in N_G(x), v \notin N_G(x)$ and $x \in N_G(u), v \notin N_G(u)$ since $d(u, v) = 3 \ne 1$), and symmetrically when $(d(u, x), d(x, v)) = (2, 1)$.
+\end{itemize}
+In all cases, every collinear $3$-subset $T \subseteq V$ produces at least two distinct ordered triples $(y, a, b)$ with $y \in T$, $a \in T \cap N_G(y)$, and $b \in T \setminus (\{y\} \cup N_G(y))$ (which uniquely recover $T = \{y, a, b\}$).
+Hence
+\[
+  2\,\col(G) \le \sum_{y \in V} \deg(y)\bigl(n - 1 - \deg(y)\bigr).
+\]
+For integers $0 \le d \le n - 1$, if $n = 2k$ is even, $4d(2k - 1 - d) = 4k(k - 1) - (2d - (2k - 1))^2 + 1 \le 4k(k - 1) = n(n - 2)$ since $2d - (2k - 1)$ is odd; if $n = 2k + 1$ is odd, $4d(n - 1 - d) \le (n - 1)^2$.
+Substituting $\col(G) = \binom{n}{3} - \noncol(G)$ gives $24\,\noncol(G) \ge 4n(n - 1)(n - 2) - 3n^2(n - 2) = n(n - 2)(n - 4)$ for even $n$, and $24\,\noncol(G) \ge 4n(n - 1)(n - 2) - 3n(n - 1)^2 = n(n - 1)(n - 5)$ for odd $n$.
+At $n = 8$, $8 \cdot 6 \cdot 4 = 192 = 24 \cdot 8$.
+For even $n \ge 10$, $n(n - 2) \ge 80 > 48$, so $n(n - 2)(n - 4) > 48(n - 4)$.
+For odd $n \ge 9$, $n(n - 1) \ge 72$, and $72(n - 5) - 48(n - 4) = 24n - 168 \ge 48 > 0$.
+\end{proof}
+
+\section{Graphs with a Cut Vertex and Uniqueness of \texorpdfstring{$D_n$}{Dn}}\label{sec:cutvertex}
+
+In this section we prove Theorem~\ref{thm:cutvertex} using an elementary cut-lobe decomposition that avoids both Menger's theorem and block-cut trees.
+
+\begin{lemma}[Distance Spheres in $2$-Connected Graphs]\label{lem:spheres}
+Let $H = (W, F)$ be a $2$-connected graph, let $w, z \in W$, and let $1 \le i < d_H(w, z)$.
+Then $|\{x \in W : d_H(w, x) = i\}| \ge 2$.
+Furthermore:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item if $d_H(u, v) = D = \diam(H)$ and $x \ne y$ satisfy $d_H(u, x) = d_H(u, y) = i$ with $1 \le i \le D - 1$ and $2i \ne D$, then at least one of $\{u, x, y\}$ and $\{v, x, y\}$ is non-collinear in $H$;
+  \item consequently, $\noncol(H) \ge \diam(H) - 2$, and if $|W| = 3$ then $H \cong K_3$ so $\noncol(H) = 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Along any walk $q = (q_0, \dots, q_\ell)$ in $H$, consecutive vertices satisfy $|d_H(w, q_{t+1}) - d_H(w, q_t)| \le 1$; hence if $d_H(w, q_0) \le i \le d_H(w, q_\ell)$, some vertex on $q$ lies at distance $i$ from $w$.
+Applying this to a $w$--$z$ walk gives $c \in W$ with $d_H(w, c) = i$ (so $c \notin \{w, z\}$).
+Since $H - c$ is connected, a $w$--$z$ walk in $H - c$ contains a second vertex $c' \ne c$ with $d_H(w, c') = i$.
+
+For~(i), suppose both $\{u, x, y\}$ and $\{v, x, y\}$ are collinear.
+Since $d_H(u, x) = d_H(u, y) = i$ and $d_H(x, y) \ge 1$, collinearity of $\{u, x, y\}$ forces $d_H(x, y) = 2i$.
+By the triangle inequality, $d_H(v, x) \ge D - i$ and $d_H(v, y) \ge D - i$.
+If $2i > D$, then $d_H(x, y) = 2i > D$, contradicting $\diam(H) = D$.
+If $2i < D$, then $d_H(v, x) + d_H(v, y) \ge 2(D - i) > 2i = d_H(x, y)$ and $d_H(v, x) + 2i \ge D + i > D \ge d_H(v, y)$ (and symmetrically for $y$), contradicting collinearity of $\{v, x, y\}$.
+Part~(ii) follows by choosing one pair $\{x_i, y_i\}$ at each level $1 \le i \le D - 1$ with $2i \ne D$ (at least $D - 2$ levels; these triples are pairwise disjoint since $T \setminus \{u, v\} = \{x_i, y_i\}$).
+\end{proof}
+
+\begin{definition}[Cut-Lobe]
+In a connected graph $G = (V, E)$, a pair $(S, a)$ with $S \subseteq V$ and $a \in V \setminus S$ is a \emph{cut-lobe} if $S \ne \emptyset$, $V \setminus (S \cup \{a\}) \ne \emptyset$, $G[S]$ is connected, and no edge of $G$ joins $S$ to $V \setminus (S \cup \{a\})$.
+\end{definition}
+
+\begin{lemma}[Minimal Cut-Lobes]\label{lem:min-lobes}
+Let $G = (V, E)$ be a connected graph with $\delta(G) \ge 2$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item For every cut-lobe $(S, a)$, $|S| \ge 2$, $d_G(x, y) = d_G(x, a) + d_G(a, y)$ for all $x \in S$ and $y \notin S$, and $H = G[S \cup \{a\}]$ is connected and isometric in $G$.
+  \item If $(S, a)$ has minimum $|S|$ among all cut-lobes $(S', a')$ satisfying $S' \subseteq C$ (for a fixed subset $C \subseteq V$ containing a cut-lobe), then $G[S \cup \{a\}]$ is $2$-connected.
+  \item If $|V| \ge 3$ and $G$ is not $2$-connected, then $G$ admits two cut-lobes $(S_1, a_1)$ and $(S_2, a_2)$ such that $S_1 \cap S_2 = \emptyset$, $a_1 \notin S_2$, $a_2 \notin S_1$, and both $G[S_1 \cup \{a_1\}]$ and $G[S_2 \cup \{a_2\}]$ are $2$-connected.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)~For $x \in S$, $N_G(x) \subseteq (S \setminus \{x\}) \cup \{a\}$, so $2 \le \deg_G(x) \le |S|$, giving $|S| \ge 2$.
+Every $x$--$y$ walk ($x \in S, y \notin S$) must pass through $a$, yielding $d_G(x, y) = d_G(x, a) + d_G(a, y)$, and replacing any excursion outside $S \cup \{a\}$ between two visits to $a$ by the trivial walk at $a$ shows that $H = G[S \cup \{a\}]$ is connected and isometric in $G$.
+
+(ii)~Set $B = S \cup \{a\}$ and $H = G[B]$ ($|B| \ge 3$).
+Note that $H - a = G[S]$ is connected.
+Suppose for contradiction that $H - c$ is disconnected for some $c \in S$.
+Choose a vertex $w_0 \in B \setminus \{a, c\}$ not reachable from $a$ in $H - c$, and let $S' \subseteq S \setminus \{c\}$ be the vertex set of the connected component of $w_0$ in $H - c$.
+Since $a \notin S'$, any neighbor of $x \in S'$ in $G$ lies in $B$; it cannot be $a$ (else $x$ reaches $a$ in $H - c$), so if it is not $c$ it lies in $S'$.
+Hence $(S', c)$ is a cut-lobe with $S' \subseteq S \setminus \{c\} \subsetneq C$ and $|S'| < |S|$, contradicting minimality.
+
+(iii)~Since $G$ is connected with $|V| \ge 3$ and not $2$-connected, $G - a_0$ is disconnected for some $a_0 \in V$.
+Take two distinct connected components $C_1, C_2$ of $G - a_0$; then $(C_1, a_0)$ and $(C_2, a_0)$ are cut-lobes with $C_1 \cap C_2 = \emptyset$.
+For each $i \in \{1, 2\}$, choose a cut-lobe $(S_i, a_i)$ minimizing $|S_i|$ subject to $S_i \subseteq C_i$.
+By~(ii), $G[S_i \cup \{a_i\}]$ is $2$-connected.
+Moreover, $S_i$ must have an edge to $a_i$ (as $G$ is connected), and since $S_i \subseteq C_i$ only has edges into $C_i \cup \{a_0\}$, we have $a_i \in C_i \cup \{a_0\}$.
+Because $C_1 \cap C_2 = \emptyset$ and $a_0 \notin C_1 \cup C_2$, it follows that $S_1 \cap S_2 = \emptyset$, $a_1 \notin S_2$, and $a_2 \notin S_1$.
+\end{proof}
+
+For a cut-lobe $(S, a)$, define the set of \emph{bad pairs}
+\[
+  \mathcal{B}(S, a) = \bigl\{\{x, y\} \subseteq S : x \ne y,\ d(x, y) + d(y, a) \ne d(x, a),\ d(y, x) + d(x, a) \ne d(y, a)\bigr\},
+\]
+and let $\mathcal{T}(S)$ be the set of all non-collinear $3$-subsets $T \subseteq V$ with $|T \cap S| \ge 2$.
+
+\begin{lemma}[Lobe Bound and $C_4$-Wing Rigidity]\label{lem:c4-wing}
+Let $G = (V, E)$ be a connected graph with $\delta(G) \ge 2$, and let $(S, a)$ be a cut-lobe such that $H = G[S \cup \{a\}]$ is $2$-connected and $n - k \ge 2$, where $k = |S| + 1$.
+Then $|\mathcal{T}(S)| \ge n - 4$.
+Moreover, if $|\mathcal{T}(S)| = n - 4$, then $|S| = 3$ and $S = \{w_1, w_2, a'\}$ induces with $a$ a chordless $4$-cycle $(a, w_1, a', w_2)$ in $G$ with $d_G(a, a') = 2$.
+\end{lemma}
+
+\begin{proof}
+Set $B = S \cup \{a\}$ ($|B| = k \ge 3$) and $\beta = |\mathcal{B}(S, a)|$.
+First, as in~\cite[Lemma~5]{KSS26}, for every $\{x, y\} \in \mathcal{B}(S, a)$ and $z \in V \setminus B$, Lemma~\ref{lem:min-lobes}(i) gives $d(x, z) = d(x, a) + d(a, z)$ and $d(y, z) = d(y, a) + d(a, z)$ with $d(a, z) \ge 1$.
+Since $d(x, y) + d(y, a) \ne d(x, a)$, $d(y, x) + d(x, a) \ne d(y, a)$, and $d(x, z) + d(z, y) = d(x, a) + d(y, a) + 2\,d(a, z) > d(x, y)$, the triple $\{x, y, z\}$ is non-collinear with $\{x, y, z\} \setminus B = \{z\}$.
+Together with the isometric triples inside $B$, this yields
+\begin{equation}\label{eq:lobe-base}
+  |\mathcal{T}(S)| \ge \beta(n - k) + \noncol(H).
+\end{equation}
+
+Let $D = \diam(H)$ and $e = \max_{x \in S} d_G(a, x) \le D$.
+Partition $S = \bigsqcup_{r=1}^e L_r$, where $L_r = \{x \in S : d_G(a, x) = r\}$.
+Every $L_r$ ($1 \le r \le e$) is nonempty, and by Lemma~\ref{lem:spheres}, $|L_r| \ge 2$ for all $1 \le r < e$; if $e = 1$, then $|L_1| = |S| \ge 2$ as well.
+Every $2$-subset $\{x, y\} \subseteq L_r$ has $d(x, a) = d(y, a) = r$ and $d(x, y) \ge 1$, so $\{x, y\} \in \mathcal{B}(S, a)$.
+Hence
+\[
+  \beta \ge \sum_{r=1}^e \binom{|L_r|}{2} \ge \sum_{r=1}^e (|L_r| - 1) = (k - 1) - e, \qquad \text{and} \qquad \beta \ge \binom{|L_1|}{2} \ge 1.
+\]
+By Lemma~\ref{lem:spheres}(ii), $\noncol(H) \ge D - 2 \ge e - 2$, so $\beta + \noncol(H) \ge (k - 1 - e) + \max(0, e - 2) \ge k - 3$ (checking $e \in \{1, 2\}$ directly via $\beta \ge 1$ and $k \le 1 + e + \beta$).
+Since $\beta \ge 1$ and $n - k \ge 2$, we have $\beta(n - k) \ge \beta + (n - k) - 1$, so~\eqref{eq:lobe-base} gives
+\[
+  |\mathcal{T}(S)| \ge \beta + (n - k) - 1 + \noncol(H) \ge (n - k) - 1 + (k - 3) = n - 4.
+\]
+
+Now assume $|\mathcal{T}(S)| = n - 4$.
+If $\beta \ge 2$, then since $n - k \ge 2$ we have $\beta(n - k) \ge \beta + (n - k)$, which would force $|\mathcal{T}(S)| \ge (n - k) + (\beta + \noncol(H)) \ge n - 3$, a contradiction.
+Thus $\beta = 1$.
+If $k = 3$, then $|H| = 3$ gives $\noncol(H) = 1$, whence $|\mathcal{T}(S)| \ge (n - 3) + 1 = n - 2 > n - 4$, impossible.
+Therefore $k \ge 4$, and combining $n - 4 = |\mathcal{T}(S)| \ge (n - k) + \noncol(H)$ with $1 + \noncol(H) = \beta + \noncol(H) \ge k - 3$ forces $\noncol(H) = k - 4$.
+Since $1 = \beta \ge k - 1 - e$ and $e \le D \le \noncol(H) + 2 = k - 2$, we obtain $e = D = k - 2 \ge 2$.
+On the other hand, $k - 1 = \sum_{r=1}^e |L_r| \ge 2(e - 1) + 1 = 2e - 1 = 2k - 5$, so $k \le 4$.
+Hence $k = 4$, $e = D = 2$, $|L_1| = 2$, and $|L_2| = 1$.
+Write $L_1 = \{w_1, w_2\}$ ($a w_1, a w_2 \in E$) and $L_2 = \{a'\}$ ($a a' \notin E$, $d_G(a, a') = 2$).
+Because $\delta(G) \ge 2$ and $N_G(a') \subseteq S \cup \{a\}$ while $a a' \notin E$, we must have $N_G(a') = \{w_1, w_2\}$.
+Finally, if $w_1 w_2 \in E$, then $\{a, w_1, w_2\}$ would be a triangle with distances $(1, 1, 1)$ in the isometric subgraph $H$, giving $\noncol(H) \ge 1 > 0 = k - 4$, a contradiction.
+Thus $w_1 w_2 \notin E$, so $(a, w_1, a', w_2)$ is an induced $4$-cycle in $G$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cutvertex}]
+By Lemma~\ref{lem:min-lobes}(iii), choose cut-lobes $(S_1, a_1)$ and $(S_2, a_2)$ with $S_1 \cap S_2 = \emptyset$, $a_1 \notin S_2$, $a_2 \notin S_1$, and $G[S_i \cup \{a_i\}]$ $2$-connected.
+Since $S_2 \subseteq V \setminus (S_1 \cup \{a_1\})$ and $|S_2| \ge 2$, we have $n - (|S_1| + 1) \ge 2$, and symmetrically $n - (|S_2| + 1) \ge 2$.
+Any $3$-subset $T \subseteq V$ satisfies $|T \cap S_1| + |T \cap S_2| \le 3$, so $\mathcal{T}(S_1) \cap \mathcal{T}(S_2) = \emptyset$.
+Lemma~\ref{lem:c4-wing} therefore gives
+\[
+  \noncol(G) \ge |\mathcal{T}(S_1)| + |\mathcal{T}(S_2)| \ge (n - 4) + (n - 4) = 2(n - 4).
+\]
+Conversely, Proposition~\ref{prop:dumbbell} shows $\noncol(D_n) = 2(n - 4)$.
+
+Suppose now that $\noncol(G) = 2(n - 4)$.
+Then $|\mathcal{T}(S_1)| = |\mathcal{T}(S_2)| = n - 4$, and \emph{every} non-collinear triple of $G$ lies in $\mathcal{T}(S_1) \cup \mathcal{T}(S_2)$; equivalently, every $3$-subset $T \subseteq V$ satisfying $|T \cap S_1| \le 1$ and $|T \cap S_2| \le 1$ is collinear in $G$.
+By Lemma~\ref{lem:c4-wing}, for each $i \in \{1, 2\}$, $S_i = \{w_i, w_i', a_i'\}$ forms an induced $4$-cycle $(a_i, w_i, a_i', w_i')$ with $d(a_i, a_i') = 2$.
+Let $W = V \setminus (S_1 \cup S_2)$; then $|W| = n - 6 \ge 2$ and $a_1, a_2 \in W$.
+Note $a_1 \ne a_2$: if $a_1 = a_2$, since $|W| = n - 6 \ge 2$ we may pick $z \in W \setminus \{a_1\}$.
+Then $\{a_1', a_2', z\}$ meets each $S_i$ in $\{a_i'\}$, so it is collinear; by Lemma~\ref{lem:min-lobes}(i), $d(a_1', a_2') = 4$ while $d(a_1', z) = d(a_2', z) = 2 + d(a_1, z) \ge 3$, whose sum is $\ge 6 > 4$, a contradiction.
+Hence $a_1 \ne a_2$, and $L := d(a_1, a_2) \ge 1$.
+
+For every $z \in W$, collinearity of $\{a_1', a_2', z\}$ with distances $d(a_1', a_2') = L + 4$, $d(a_1', z) = 2 + d(a_1, z)$, and $d(a_2', z) = 2 + d(a_2, z)$ (since $2 + d(a_i, z) + L + 4 > 2 + d(a_{3-i}, z)$ by the triangle inequality $d(a_{3-i}, z) \le L + d(a_i, z)$) forces $(2 + d(a_1, z)) + (2 + d(a_2, z)) = L + 4$, i.e., $d(a_1, z) + d(z, a_2) = L$.
+Next, for any two distinct $z_1, z_2 \in W$, collinearity of $\{a_1', z_1, z_2\}$ with $d(a_1', z_r) = 2 + d(a_1, z_r)$ forces either $(2 + d(a_1, z_1)) + d(z_1, z_2) = 2 + d(a_1, z_2)$ or $(2 + d(a_1, z_2)) + d(z_1, z_2) = 2 + d(a_1, z_1)$ (as $(2 + d(a_1, z_1)) + (2 + d(a_1, z_2)) \ge 4 + d(z_1, z_2) > d(z_1, z_2)$).
+In particular, $d(a_1, z_1) \ne d(a_1, z_2)$ and $d(z_1, z_2) = |d(a_1, z_1) - d(a_1, z_2)|$.
+Thus $z \mapsto d(a_1, z)$ injects $W$ into $\{0, 1, \dots, L\}$.
+Conversely, every vertex $z$ on a shortest $a_1$--$a_2$ path satisfies $d(a_1, z) + d(z, a_2) = L$, which precludes $z \in S_1 \cup S_2$ by Lemma~\ref{lem:min-lobes}(i), so $\{0, 1, \dots, L\} \subseteq \{d(a_1, z) : z \in W\}$.
+Therefore $z \mapsto d(a_1, z)$ is a bijection $W \xrightarrow{\sim} \{0, 1, \dots, L\}$ with $L = |W| - 1 = n - 7$, and for $z_1, z_2 \in W$, $z_1 z_2 \in E(G) \iff d(z_1, z_2) = 1 \iff |d(a_1, z_1) - d(a_1, z_2)| = 1$.
+Since $(S_1, a_1)$ and $(S_2, a_2)$ have no edges between $S_i$ and $V \setminus (S_i \cup \{a_i\})$, $G$ is isomorphic to $D_n$.
+\end{proof}
+
+\section{\texorpdfstring{$2$}{2}-Connected Graphs of Diameter \texorpdfstring{$D \ge 4$}{D >= 4}}\label{sec:2conn}
+
+Let $G = (V, E)$ be a $2$-connected graph on $n \ge 8$ vertices of diameter $D = \diam(G) \ge 4$, and fix $u, v \in V$ with $d(u, v) = D$.
+By Lemma~\ref{lem:spheres}, every intermediate sphere $M_i = \{x \in V : d(u, x) = i\}$ ($1 \le i \le D - 1$) satisfies $|M_i| \ge 2$.
+For each $1 \le i \le D - 1$, choose two distinct vertices $a_i, b_i \in M_i$, subject to one tie-breaking rule when $D = 4$ and $i = 2$: if there exist $p, q \in M_2$ with $d(p, q) = 4$, we choose $a_2, b_2 \in M_2$ with $d(a_2, b_2) = 4$.
+Define the $u$-sphere skeleton
+\[
+  S = \{u, v\} \cup \bigcup_{i=1}^{D-1} \{a_i, b_i\}.
+\]
+Since $d(u, u) = 0$, $d(u, v) = D$, and $d(u, a_i) = d(u, b_i) = i$ ($a_i \ne b_i$), all $2D$ vertices are pairwise distinct, so $|S| = 2D \le n$.
+For any subset $A \subseteq V$, let $\mathcal{N}_G(A)$ denote the set of $3$-subsets $T \subseteq A$ that are non-collinear in $G$ (with respect to the ambient metric $d_G$), and write $\noncol_G(A) = |\mathcal{N}_G(A)| \le \noncol(G)$.
+
+\subsection{The cross-pair cone lemma and hybrid skeleton bound}
+
+\begin{lemma}[Cross-Pair Cone Lemma]\label{lem:cone}
+Suppose $1 \le i$, $2i < j \le D - 1$, and $i + j \ne D$.
+For any vertex $q \in V$ with $d(u, q) = j$, at least one of the five $3$-subsets in the cone
+\[
+  \mathcal{C}(i, q) = \bigl\{\{u, a_i, q\},\ \{u, b_i, q\},\ \{v, a_i, q\},\ \{v, b_i, q\},\ \{a_i, b_i, q\}\bigr\}
+\]
+is non-collinear in $G$.
+\end{lemma}
+
+\begin{proof}
+Since $0 < i < j < D$ and $a_i \ne b_i$, all five elements of $\mathcal{C}(i, q)$ have cardinality~$3$.
+Suppose for contradiction that all five are collinear.
+Take $p \in \{a_i, b_i\}$ ($d(u, p) = i$).
+First we show $d(p, q) \ne i + j$.
+If $i + j > D$, this is immediate from $d(p, q) \le D$.
+If $i + j < D$ and $d(p, q) = i + j$, then $d(v, p) \ge D - i$ and $d(v, q) \ge D - j$ imply
+$d(v, p) + d(v, q) \ge 2D - (i + j) > D > i + j = d(p, q)$,
+$d(v, p) + d(p, q) \ge D + j > D \ge d(v, q)$, and
+$d(v, q) + d(p, q) \ge D + i > D \ge d(v, p)$,
+contradicting collinearity of $\{v, p, q\}$.
+Hence $d(p, q) \ne i + j$.
+Since $i < j$ and $\{u, p, q\}$ is collinear with $d(u, p) = i$ and $d(u, q) = j$, only $i + d(p, q) = j$ can hold, forcing $d(p, q) = j - i$.
+
+Applying this to both $p = a_i$ and $p = b_i$ gives $d(a_i, q) = d(b_i, q) = j - i$.
+Meanwhile $1 \le d(a_i, b_i) \le d(u, a_i) + d(u, b_i) = 2i$.
+Because $2i < j$, we have $(j - i) + (j - i) = 2j - 2i > 2i \ge d(a_i, b_i)$ and $d(a_i, b_i) + (j - i) \ge 1 + j - i > j - i$, so $\{a_i, b_i, q\}$ is non-collinear, a contradiction.
+\end{proof}
+
+For any subset $T \subseteq V$, write $\midL(T) = \{d(u, x) : x \in T\} \cap \{1, \dots, D - 1\}$.
+Observe how $\midL(T)$ separates witnesses inside $S$:
+\begin{itemize}[leftmargin=2em]
+  \item For $1 \le r \le D - 1$ with $2r \ne D$, Lemma~\ref{lem:spheres}(i) yields a non-collinear triple $T_r \in \{\{u, a_r, b_r\}, \{v, a_r, b_r\}\}$, which satisfies $\midL(T_r) = \{r\}$ ($|\midL(T_r)| = 1$).
+  \item For $(i, j)$ as in Lemma~\ref{lem:cone} and $q \in \{a_j, b_j\}$, every $T \in \mathcal{C}(i, q)$ contains $q$ ($d(u, q) = j$), at least one of $a_i, b_i$ ($d(u, \cdot) = i$), and a third vertex in $\{u, v, a_i, b_i\}$ ($d(u, \cdot) \in \{0, D, i\}$).
+  Hence $\midL(T) = \{i, j\}$ ($|\midL(T)| = 2$, uniquely determining $(i, j)$ since $i < j$) and $\{x \in T : d(u, x) = j\} = \{q\}$ (uniquely determining $q \in \{a_j, b_j\}$).
+  \item For any subset of core levels $L_{\mathrm{c}} \subseteq \{1, \dots, D - 1\}$, every triple $T \subseteq S_{\mathrm{c}} := \{u, v\} \cup \bigcup_{r \in L_{\mathrm{c}}} \{a_r, b_r\}$ satisfies $\midL(T) \subseteq L_{\mathrm{c}}$, and is therefore disjoint from $T_r$ whenever $r \notin L_{\mathrm{c}}$ and from $\mathcal{C}(i, q)$ whenever $(i, j) \notin L_{\mathrm{c}} \times L_{\mathrm{c}}$.
+\end{itemize}
+
+This immediately yields the following hybrid counting principle.
+
+\begin{lemma}[Hybrid Skeleton Bound]\label{lem:hybrid}
+Let $L_{\mathrm{c}}, L_{\mathrm{s}} \subseteq \{1, \dots, D - 1\}$ with $L_{\mathrm{c}} \cap L_{\mathrm{s}} = \emptyset$ and $2r \ne D$ for all $r \in L_{\mathrm{s}}$, and let $P_{\mathrm{x}} \subseteq \{1, \dots, D - 1\}^2$ be a set of pairs $(i, j)$ satisfying $1 \le i$, $2i < j \le D - 1$, $i + j \ne D$, and $(i, j) \notin L_{\mathrm{c}} \times L_{\mathrm{c}}$. Then
+\[
+  \noncol_G(S) \ge \noncol_G(S_{\mathrm{c}}) + |L_{\mathrm{s}}| + 2|P_{\mathrm{x}}|.
+\]
+\end{lemma}
+
+\subsection{Certified metric cores for \texorpdfstring{$4 \le D \le 9$}{4 <= D <= 9} and skeleton bound for all \texorpdfstring{$D \ge 5$}{D >= 5}}
+
+To handle $4 \le D \le 9$ cleanly, consider any integer metric $d$ on $m \in \{8, 9, 10\}$ vertices $(v_0, v_1, \dots, v_{m-1})$ satisfying $1 \le d(v_\alpha, v_\beta) \le D$ for $\alpha \ne \beta$, the triangle inequality on all $\binom{m}{3}$ triples, and prescribed distances $d(v_0, v_\alpha) = u_\alpha$.
+Table~\ref{tab:cores} summarizes the ten finite metric-core lower bounds proved in our Lean~4 module \texttt{IntervalIndex.MetricCores}: each core is a binary decision tree branching on linear inequalities $d(v_\alpha, v_\beta) \le c$ or $d(v_\alpha, v_\beta) \le d(v_\gamma, v_\delta)$, where every leaf exhibits $k$ pairwise-disjoint small clauses of $3$-subsets, each forced by pure $\mathbb{N}$-linear arithmetic (\texttt{omega}) to contain at least one non-collinear triple.
+
+\begin{table}[t]
+\centering
+\caption{Summary of the ten certified metric cores in \texttt{MetricCores.lean}, with prescribed $u$-distances $u_\alpha = d(v_0, v_\alpha)$ ($v_0 = u$, $v_1 = v$).}
+\label{tab:cores}
+\small
+\begin{tabular}{@{}lccclc@{}}
+\toprule
+Core ID & $m$ & $D$ & Target $k$ & Prescribed $u$-distances $(u_0, \dots, u_{m-1})$ & Tree leaves \\
+\midrule
+\texttt{D4\_8}   & $8$  & $4$ & $8$  & $(0, 4, 1, 1, 2, 2, 3, 3)$       & $84$  \\
+\texttt{D4\_9\_1} & $9$  & $4$ & $11$ & $(0, 4, 1, 1, 2, 2, 3, 3, 1)$    & $41$  \\
+\texttt{D4\_9\_2} & $9$  & $4$ & $11$ & $(0, 4, 1, 1, 2, 2, 3, 3, 2)$    & $64$  \\
+\texttt{D4\_9\_3} & $9$  & $4$ & $11$ & $(0, 4, 1, 1, 2, 2, 3, 3, 3)$    & $110$ \\
+\texttt{D4\_9\_4} & $9$  & $4$ & $11$ & $(0, 4, 1, 1, 2, 2, 3, 3, 4)$    & $15$  \\
+\texttt{D5\_10}  & $10$ & $5$ & $13$ & $(0, 5, 1, 1, 2, 2, 3, 3, 4, 4)$ & $61$  \\
+\texttt{D6\_10}  & $10$ & $6$ & $17$ & $(0, 6, 1, 1, 2, 2, 4, 4, 5, 5)$ & $142$ \\
+\texttt{D7\_10}  & $10$ & $7$ & $19$ & $(0, 7, 1, 1, 3, 3, 5, 5, 6, 6)$ & $146$ \\
+\texttt{D8\_10}  & $10$ & $8$ & $19$ & $(0, 8, 1, 1, 3, 3, 5, 5, 7, 7)$ & $92$  \\
+\texttt{D9\_8}   & $8$  & $9$ & $6$  & $(0, 9, 1, 1, 4, 4, 8, 8)$       & $1$   \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Skeleton Lower Bound]\label{prop:skeleton}
+For every $D \ge 5$, $\noncol_G(S) \ge 4D - 7$; for $D = 4$, $\noncol_G(S) \ge 8$.
+\end{proposition}
+
+\begin{proof}
+For $D = 4$, core \texttt{D4\_8} on $S$ gives $\noncol_G(S) \ge 8$.
+For $5 \le D \le 10$, we apply Lemma~\ref{lem:hybrid} with the following parameters:
+\begin{itemize}[leftmargin=2em]
+  \item $D = 5$: $L_{\mathrm{c}} = \{1, 2, 3, 4\}$ (\texttt{D5\_10} gives $13 \ge 4 \cdot 5 - 7 = 13$).
+  \item $D = 6$: $L_{\mathrm{c}} = \{1, 2, 4, 5\}$ (\texttt{D6\_10} gives $17 \ge 4 \cdot 6 - 7 = 17$).
+  \item $D = 7$: $L_{\mathrm{c}} = \{1, 3, 5, 6\}$ (\texttt{D7\_10}: $19$), $L_{\mathrm{s}} = \{2, 4\}$, $P_{\mathrm{x}} = \emptyset$, giving $19 + 2 = 21 \ge 21$.
+  \item $D = 8$: $L_{\mathrm{c}} = \{1, 3, 5, 7\}$ (\texttt{D8\_10}: $19$), $L_{\mathrm{s}} = \{2, 6\}$, $P_{\mathrm{x}} = \{(1, 6), (2, 7)\}$, giving $19 + 2 + 4 = 25 \ge 25$.
+  \item $D = 9$: $L_{\mathrm{c}} = \{1, 4, 8\}$ (\texttt{D9\_8}: $6$), $L_{\mathrm{s}} = \{2, 3, 5, 6, 7\}$, and
+  $P_{\mathrm{x}} = \{(1,3), (1,5), (1,6), (1,7),\allowbreak (2,5), (2,6), (2,8), (3,7), (3,8)\}$ ($|P_{\mathrm{x}}| = 9$, none in $L_{\mathrm{c}}^2$), giving $6 + 5 + 18 = 29 \ge 29$.
+  \item $D = 10$: $L_{\mathrm{c}} = \emptyset$, $L_{\mathrm{s}} = \{1, 2, 3, 4, 6, 7, 8, 9\}$ ($|L_{\mathrm{s}}| = 8$), and
+  $P_{\mathrm{x}} = \{(1,3),\dots,(1,8),\allowbreak (2,5),(2,6),(2,7),(2,9),\allowbreak (3,8),(3,9),(4,9)\}$ ($|P_{\mathrm{x}}| = 13$), giving $8 + 26 = 34 \ge 33$.
+\end{itemize}
+Finally, for all $D \ge 11$, take $L_{\mathrm{c}} = \emptyset$, $L_{\mathrm{s}} = \{1 \le r \le D - 1 : 2r \ne D\}$ ($|L_{\mathrm{s}}| \ge D - 2$), and
+\[
+  P_{\mathrm{x}} = \bigl(\{1\} \times [3, D - 2]\bigr) \cup \bigl(\{2\} \times ([5, D - 1] \setminus \{D - 2\})\bigr) \cup \bigl(\{3\} \times ([7, D - 1] \setminus \{D - 3\})\bigr).
+\]
+Since $D \ge 11$, we have $D - 2 \in [5, D - 1]$ and $D - 3 \in [7, D - 1]$, so $|P_{\mathrm{x}}| = (D - 4) + (D - 6) + (D - 8) = 3D - 18$.
+By Lemma~\ref{lem:hybrid}, $\noncol_G(S) \ge (D - 2) + 2(3D - 18) = 7D - 38 \ge 4D - 7$ (since $3D \ge 33 > 31$).
+\end{proof}
+
+\subsection{Extra vertices outside \texorpdfstring{$S$}{S} and completion of Theorems~\ref{thm:2conn} and~\ref{thm:main}}
+
+For each $x \in V \setminus S$, let $\mathcal{E}(x)$ be the set of non-collinear $3$-subsets $T \subseteq V$ satisfying $T \setminus S = \{x\}$.
+
+\begin{lemma}[Marginal Contribution Outside $S$]\label{lem:marginal}
+Let $x \in V \setminus S$ and set $k = d(u, x) \in \{1, \dots, D\}$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item If $1 \le k \le D - 1$ and $2k \ne D$, then $|\mathcal{E}(x)| \ge 2$.
+  \item If $k = D$ (and $D \ge 4$), then $|\mathcal{E}(x)| \ge 2$.
+  \item If $2k = D$ and $D \ge 6$ (so $k \ge 3$), then $|\mathcal{E}(x)| \ge 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)~Applying Lemma~\ref{lem:spheres}(i) to $\{x, a_k\}$ and $\{x, b_k\}$ yields $w_1, w_2 \in \{u, v\}$ such that $T_1 = \{x, w_1, a_k\}$ and $T_2 = \{x, w_2, b_k\}$ are non-collinear; $T_1 \ne T_2$ because $a_k \notin \{x, w_2, b_k\}$.
+
+(ii)~When $k = D$, $T_1 = \{x, u, v\}$ has distances $(D, D, d(x, v))$ with $1 \le d(x, v) \le D$, so $T_1 \in \mathcal{E}(x)$.
+Next consider $\{x, u, a_1\}$, $\{x, u, b_1\}$, and $\{x, a_1, b_1\}$: if the first two are collinear, $1 \le d(x, a_1), d(x, b_1) \le D$ forces $d(x, a_1) = d(x, b_1) = D - 1$, whereas $1 \le d(a_1, b_1) \le 2 < 2(D - 1)$ (as $D \ge 4$), making $\{x, a_1, b_1\}$ non-collinear.
+This yields $T_2 \in \mathcal{E}(x)$ containing $a_1$ or $b_1$ ($d(u, \cdot) = 1$), so $T_2 \ne T_1$.
+
+(iii)~When $2k = D$ and $k \ge 3$, Lemma~\ref{lem:cone} with $(i, j, q) = (1, k, x)$ ($2 \cdot 1 < k$ and $1 + k < 2k = D$) produces $T_1 \in \mathcal{C}(1, x) \cap \mathcal{E}(x)$, which contains $a_1$ or $b_1$ ($d(u, \cdot) = 1$).
+Meanwhile, among $\{x, u, a_k\}$, $\{x, u, b_k\}$, and $\{x, a_k, b_k\}$, if the first two are collinear then $d(x, a_k) = d(x, b_k) = 2k = D$, so $\{x, a_k, b_k\}$ has distances $(D, D, d(a_k, b_k))$ with $1 \le d(a_k, b_k) \le D$ and is non-collinear.
+This yields $T_2 \in \mathcal{E}(x)$ whose vertices have $d(u, \cdot) \in \{0, k\}$ ($k \ge 3 > 1$), whence $T_2 \ne T_1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:2conn} and Theorem~\ref{thm:main}]
+Theorem~\ref{thm:2conn}(i) was proved in Theorem~\ref{thm:diam3}.
+Assume now that $G$ is $2$-connected on $n \ge 8$ vertices with $D = \diam(G) \ge 4$.
+
+\smallskip\noindent\textbf{Case 1: $D \ge 5$.}
+Then $n \ge |S| = 2D \ge 10$.
+By Proposition~\ref{prop:skeleton} and Lemma~\ref{lem:marginal}(i)--(iii), the disjoint union $\mathcal{N}_G(S) \sqcup \bigsqcup_{x \in V \setminus S} \mathcal{E}(x)$ gives
+\[
+  \noncol(G) \ge (4D - 7) + 2(n - 2D) = 2n - 7 > 2(n - 4).
+\]
+
+\smallskip\noindent\textbf{Case 2: $D = 4$.}
+Here $|S| = 8$, and Proposition~\ref{prop:skeleton} gives $\noncol(G) \ge \noncol_G(S) \ge 8$, settling $n = 8$.
+Suppose $n \ge 9$.
+For any $x_0 \in V \setminus S$, $d(u, x_0) \in \{1, 2, 3, 4\}$, so applying the corresponding $9$-vertex core \texttt{D4\_9\_1}--\texttt{D4\_9\_4} (Table~\ref{tab:cores}) to $S \cup \{x_0\}$ gives $\noncol_G(S \cup \{x_0\}) \ge 11$.
+Define the antipodal $M_2$-subset
+\[
+  Q = \bigl\{y \in V \setminus S : d(u, y) = 2,\ d(a_2, b_2) = 4,\ d(y, a_2) = 4,\ d(y, b_2) = 4\bigr\}.
+\]
+Take any $y \in (V \setminus S) \setminus Q$.
+If $d(u, y) \in \{1, 3, 4\}$, then $|\mathcal{E}(y)| \ge 2$ by Lemma~\ref{lem:marginal}(i)--(ii).
+If $d(u, y) = 2$, note that if $d(y, a_2) = 4$ or $d(y, b_2) = 4$, then $M_2$ contains a pair at distance~$4$, so our tie-breaking rule ensures $d(a_2, b_2) = 4$.
+Since $y \notin Q$, at least one of $d(y, a_2), d(y, b_2)$ is $\le 3$:
+\begin{itemize}[leftmargin=2em]
+  \item if both $d(y, a_2) \le 3$ and $d(y, b_2) \le 3$, then $\{y, u, a_2\}$ and $\{y, u, b_2\}$ have distances $(2, 2, \le 3)$ and both lie in $\mathcal{E}(y)$;
+  \item if $d(y, a_2) = 4$ and $d(y, b_2) \le 3$ (so $d(a_2, b_2) = 4$), then $\{y, u, b_2\}$ (distances $(2, 2, \le 3)$) and $\{y, a_2, b_2\}$ (distances $(4, 4, \le 3)$) are distinct triples in $\mathcal{E}(y)$ (and symmetrically when $d(y, b_2) = 4, d(y, a_2) \le 3$).
+\end{itemize}
+Hence $|\mathcal{E}(y)| \ge 2$ for every $y \in (V \setminus S) \setminus Q$.
+
+If $Q = \emptyset$, choose any $x_0 \in V \setminus S$: combining $\noncol_G(S \cup \{x_0\}) \ge 11$ ($T \setminus S \subseteq \{x_0\}$) with $\mathcal{E}(y)$ for all $y \in (V \setminus S) \setminus \{x_0\}$ ($n - 9$ vertices) yields $\noncol(G) \ge 11 + 2(n - 9) = 2n - 7$.
+If $Q \ne \emptyset$, put $q = |Q| \ge 1$ and choose $x_0 \in Q$.
+We count four families separated by $T \setminus S$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+  \item non-collinear triples $T \subseteq S \cup \{x_0\}$ ($T \setminus S \subseteq \{x_0\}$): at least $11$;
+  \item $\bigsqcup_{y \in (V \setminus S) \setminus Q} \mathcal{E}(y)$ ($T \setminus S = \{y\}$ with $y \notin Q$): at least $2(n - 8 - q)$;
+  \item $\{y, a_2, b_2\}$ for each $y \in Q \setminus \{x_0\}$ ($T \setminus S = \{y\}$ with $y \in Q \setminus \{x_0\}$, distances $(4, 4, 4)$): $q - 1$ triples;
+  \item $\{a_2, y_1, y_2\}$ and $\{b_2, y_1, y_2\}$ for each $2$-subset $\{y_1, y_2\} \subseteq Q$ ($T \setminus S = \{y_1, y_2\}$ of size~$2$, distances $(4, 4, d(y_1, y_2))$ with $1 \le d(y_1, y_2) \le 4$, always non-collinear): $2\binom{q}{2}$ triples.
+\end{enumerate}
+Since $\binom{q}{2} \ge q - 1$ for all $q \ge 1$, we obtain
+\[
+  \noncol(G) \ge 11 + 2(n - 8 - q) + (q - 1) + 2\binom{q}{2} \ge 11 + 2(n - 8 - q) + 2(q - 1) = 2n - 7 > 2(n - 4).
+\]
+This completes Theorem~\ref{thm:2conn}.
+Finally, for Theorem~\ref{thm:main}, a connected graph $G$ on $n \ge 8$ vertices with $\delta(G) \ge 2$ is either $2$-connected or has a cut vertex; Theorems~\ref{thm:2conn} and~\ref{thm:cutvertex} together with Lemma~\ref{lem:identity}(ii) and Proposition~\ref{prop:dumbbell} yield~\eqref{eq:main-bound}, and for $n \ge 9$, Theorem~\ref{thm:2conn} rules out $2$-connected equality while Theorem~\ref{thm:cutvertex} forces $G \cong D_n$.
+\end{proof}
+
+\section{Complete Extremal Classification for \texorpdfstring{$3 \le n \le 8$}{3 <= n <= 8}}\label{sec:smalln}
+
+To give a complete answer to~\cite[Problem~2]{KSS26} across \emph{all} orders $n \ge 3$, we also classify the extremal connected graphs without pendant vertices for $3 \le n \le 8$.
+First observe a general matching-deletion phenomenon in complete bipartite graphs: for $a, b \ge 3$ and any matching $M \subseteq E(K_{a,b})$ (of size $0 \le |M| \le \min(a, b)$), let $G = K_{a,b} - M$.
+Any two vertices in the same part still have distance~$2$ in $G$ (for $a = b = 3$ and $|M| = 3$, $K_{3,3} - 3K_2 \cong C_6$ also has intra-part distances~$2$), so every $3$-subset contained in one part has distances $(2, 2, 2)$ and is non-collinear.
+Conversely, if $T = \{x, y, z\}$ has $x, y$ in one part and $z$ in the other, then $d_G(x, y) = 2$: if neither $xz$ nor $yz$ lies in $M$, then $d_G(x, z) + d_G(z, y) = 1 + 1 = 2 = d_G(x, y)$; if $xz \in M$, then $yz \notin M$ (since $M$ is a matching) and $d_G(x, z) = 3 = 2 + 1 = d_G(x, y) + d_G(y, z)$.
+Hence $T$ is always collinear, proving
+\begin{equation}\label{eq:kab-matching}
+  \noncol(K_{a,b} - k K_2) = \binom{a}{3} + \binom{b}{3} \qquad (a, b \ge 3,\ 0 \le k \le \min(a, b)).
+\end{equation}
+
+\begin{proposition}[Small Orders $3 \le n \le 8$]\label{prop:smalln}
+Among connected graphs on $n$ vertices with $\delta(G) \ge 2$, the minimum of $\noncol(G)$, the maximum of $\Int(G) = (n^3 - n)/6 - \noncol(G)$, and the complete list of non-isomorphic extremal graphs for $3 \le n \le 8$ are given in Table~\ref{tab:smalln}.
+In particular, at $n = 8$, $\max_{\delta(G)\ge 2} \Int(G) = 76$ ($\min \noncol(G) = 8$) is attained by \emph{nine} non-isomorphic graphs:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+  \item $D_8$ ($\diam = 5$, $|E| = 9$, the unique maximizer with a cut vertex);
+  \item the five graphs $K_{4,4} - k K_2$ for $k \in \{0, 1, 2, 3, 4\}$ ($|E| = 16 - k$; $k = 0$ has $\diam = 2$, and $1 \le k \le 4$ have $\diam = 3$, with $K_{4,4} - 4K_2 \cong Q_3$, the $3$-dimensional hypercube);
+  \item three $2$-connected bipartite graphs of diameter~$4$: the cycle $C_8$ ($|E| = 8$), the complete layered bipartite graph $L(1, 2, 2, 2, 1)$ ($|E| = 12$, joining consecutive layers of sizes $1, 2, 2, 2, 1$ completely), and the $4$-rung ladder $P_2 \square P_4$ ($|E| = 10$, equivalently $C_8$ with two opposite $4$-cycle chords, or $L(1, 2, 2, 2, 1)$ minus one edge between the first two size-$2$ layers and one vertex-disjoint edge between the last two size-$2$ layers).
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[t]
+\centering
+\caption{Exact extremal values and all non-isomorphic connected graphs $G$ with $\delta(G) \ge 2$ maximizing $\Int(G)$ for $n \ge 3$.}
+\label{tab:smalln}
+\small
+\begin{tabular}{@{}ccccp{7.1cm}@{}}
+\toprule
+$n$ & $\min \noncol(G)$ & $\max \Int(G)$ & Count & Complete list of extremal graphs \\
+\midrule
+$3$ & $1$ & $3$  & $1$ & $C_3$ \\
+$4$ & $0$ & $10$ & $1$ & $C_4$ \\
+$5$ & $1$ & $19$ & $1$ & $K_{2,3}$ \\
+$6$ & $2$ & $33$ & $4$ & $K_{3,3} - k K_2$ ($0 \le k \le 3$; $K_{3,3} - 3K_2 \cong C_6$) \\
+$7$ & $5$ & $51$ & $4$ & $K_{3,4} - k K_2$ ($0 \le k \le 3$) \\
+$8$ & $8$ & $76$ & $9$ & $D_8$;\ $K_{4,4} - k K_2$ ($0 \le k \le 4$);\ $C_8$;\newline $L(1,2,2,2,1)$;\ $P_2 \square P_4$ \\
+$\ge 9$ & $2(n-4)$ & $\frac{n^3-n}{6} - 2(n-4)$ & $1$ & $D_n$ (Theorem~\ref{thm:main}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+For $3 \le n \le 7$, exhaustive evaluation over all non-isomorphic connected graphs on $n$ vertices with $\delta(G) \ge 2$ (from standard catalogs of small connected graphs; $1, 3, 11, 61, 507$ graphs for $n = 3, 4, 5, 6, 7$) confirms the minima $1, 0, 1, 2, 5$ and exact extremal families in Table~\ref{tab:smalln} (matching~\eqref{eq:kab-matching} for $n \in \{6, 7\}$).
+For $n = 8$, every connected $8$-vertex graph $G$ with $\delta(G) \ge 2$ arises by adding a vertex $v_8$ of degree $\ge 2$ to a $7$-vertex graph $H$ having no isolated vertices, joining $v_8$ to all degree-$1$ vertices of $H$ and at least one vertex in every connected component of $H$; exhaustive enumeration with Weisfeiler--Lehman and VF2 isomorphism deduplication yields the nine extremal graphs listed in~(i)--(iii).
+Moreover, our Lean~4 theorem \texttt{k44\_extremal\_noniso\_at\_eight} formally certifies without enumeration that $K_{4,4}$ is $2$-connected, non-isomorphic to $D_8$, and satisfies $\Int(K_{4,4}) = \Int(D_8) = 76$.
+\end{proof}
+
+\section{Formal Verification in Lean~4}\label{sec:lean}
+
+All general results of this paper ($n \ge 8$ and $n \ge 9$, together with the $n = 8$ non-uniqueness witness $K_{4,4}$) have been formalized in \textbf{Lean~4} (\texttt{v4.36.0}) on top of \textbf{Mathlib}~\cite{Lean4,Mathlib}.
+Table~\ref{tab:lean} records the correspondence between the mathematical statements in this paper and their machine-checked Lean~4 declarations.
+
+\begin{table}[t]
+\centering
+\caption{Correspondence between paper results and Lean~4 declarations in the \texttt{IntervalIndex} library.}
+\label{tab:lean}
+\footnotesize
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{7.8cm}@{}}
+\toprule
+Paper Result & Module & Lean~4 Declaration(s) \\
+\midrule
+Lem.~\ref{lem:identity}(i) & \texttt{Basic.lean} & \texttt{IsBetween.mid\_unique} \\
+Lem.~\ref{lem:identity}(ii) & \texttt{Basic.lean} & \texttt{six\_mul\_intervalIndex\_add\_noncollinear} \\
+Prop.~\ref{prop:dumbbell} & \texttt{Dumbbell.lean} & \texttt{dumbbell\_noncollinearCount\_eq},\newline \texttt{six\_mul\_dumbbell\_intervalIndex} \\
+Thm.~\ref{thm:diam3} & \texttt{SmallDiameter.lean} & \texttt{noncollinearCount\_diam\_le\_three} \\
+Lem.~\ref{lem:spheres} & \texttt{CutVertex.lean} & \texttt{two\_le\_card\_dist\_level},\newline \texttt{noncollinearCount\_ge\_diam\_sub\_two} \\
+Lem.~\ref{lem:min-lobes} & \texttt{CutVertex.lean} & \texttt{exists\_two\_disjoint\_minimal\_cutLobes} \\
+Lem.~\ref{lem:c4-wing} & \texttt{CutVertex.lean} & \texttt{lobe\_lower\_bound\_and\_c4\_wing} \\
+Thm.~\ref{thm:cutvertex} & \texttt{CutVertex.lean} & \texttt{noncollinearCount\_cutVertex\_ge},\newline \texttt{noncollinearCount\_cutVertex\_eq\_iff\_iso\_dumbbell} \\
+Lem.~\ref{lem:cone} & \texttt{TwoConnected.lean} & \texttt{exists\_nc\_in\_cone} \\
+Lem.~\ref{lem:hybrid} & \texttt{TwoConnected.lean} & \texttt{skeleton\_hybrid\_bound} \\
+Table~\ref{tab:cores} & \texttt{MetricCores.lean} & \texttt{core\_D4\_8},\ \texttt{core\_D4\_9\_1..4},\ \texttt{core\_D5\_10..D9\_8} \\
+Prop.~\ref{prop:skeleton} & \texttt{TwoConnected.lean} & \texttt{skeleton\_nc\_ge\_of\_diam\_ge\_five} ($D \ge 5$),\newline \texttt{core\_D4\_8} ($D = 4$, in \texttt{MetricCores.lean}) \\
+Thm.~\ref{thm:2conn} & \texttt{MainTheorems.lean} & \texttt{noncollinearCount\_twoConnected} \\
+Thm.~\ref{thm:main} ($n \ge 8$) & \texttt{MainTheorems.lean} & \texttt{max\_intervalIndex\_noPendantVertices} \\
+Thm.~\ref{thm:main} ($n \ge 9$) & \texttt{MainTheorems.lean} & \texttt{unique\_max\_intervalIndex\_noPendantVertices} \\
+Sharpness ($n = 8$) & \texttt{MainTheorems.lean} & \texttt{k44\_extremal\_noniso\_at\_eight} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two engineering choices keep the formalization completely transparent and trust-minimal:
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{Zero \texttt{native\_decide} / compiler-trust axioms.}
+  Across the $756$ leaves of the ten decision trees in Table~\ref{tab:cores}, all $10{,}937$ clause applications were minimized via integer linear programming to $3{,}856$ canonical pure-$\mathbb{N}$ lemmas (\texttt{MetricCoresLemmas1.lean} and \texttt{MetricCoresLemmas2.lean}), each closed directly by Lean's kernel-checked \texttt{omega} tactic.
+  Disjointness of clauses at each leaf is discharged by a constructive list-induction theorem (\texttt{card\_nc\_ge\_of\_groups}) using kernel reduction only.
+  \item \emph{Axiom audit.}
+  Running \texttt{\#print axioms} (\texttt{IntervalIndex/AxiomAudit.lean}) on every main theorem in Table~\ref{tab:lean} (transitively covering all intermediate lemmas and all ten metric cores) confirms that the entire formalization depends solely on Lean's three standard classical axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorryAx}, zero custom axioms, and zero \texttt{Lean.ofReduceBool}.
+\end{enumerate}
+
+\section*{Acknowledgements}
+
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Declaration of Competing Interest}
+
+The author declares that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data Availability}
+
+No empirical datasets were generated or analyzed.
+The complete, self-contained Lean~4 + Mathlib source code (\texttt{IntervalIndex/}) and axiom audit log (\texttt{AXIOM\_AUDIT.log}) are openly available at \url{https://github.com/yingchen066/interval-index-lean} and permanently archived on Zenodo at \url{https://doi.org/10.5281/zenodo.24578511}.
+
+\section*{Declaration of Generative AI and AI-assisted technologies in the writing process}
+
+During the preparation of this work the author used \textbf{Antigravity v2.35.2 powered by Gemini~4 Carbon (High)} (Google DeepMind) in order to assist with literature synthesis, exploratory symbolic and numerical computations, Lean~4 formal proof code generation, and \LaTeX{} manuscript drafting and language editing.
+After using this tool/service, the author directed all research objectives, problem formulation, and mathematical methodology, independently reviewed, verified, and edited the content as needed (all formal proofs being additionally machine-checked by the Lean~4 kernel with zero \texttt{sorry} axioms), and takes full responsibility for the content of the published article.
+
+\begin{thebibliography}{99}
+
+\bibitem{DA}
+A.~Alochukwu and P.~Dankelmann,
+Wiener index in graphs with given minimum degree and maximum degree,
+\emph{Discrete Math.\ Theor.\ Comput.\ Sci.}\ \textbf{23}:1 (2021), \#11.
+
+\bibitem{BDHKS}
+S.~Bessy, F.~Dross, K.~Hri\v{n}\'{a}kov\'{a}, M.~Knor, and R.~\v{S}krekovski,
+The structure of graphs with given number of blocks and the maximum Wiener index,
+\emph{J.\ Comb.\ Optim.}\ \textbf{39} (2020), 170--184.
+
+\bibitem{BDKS}
+S.~Bessy, F.~Dross, M.~Knor, and R.~\v{S}krekovski,
+Graphs with the second and third maximum Wiener indices over the $2$-vertex connected graphs,
+\emph{Discrete Appl.\ Math.}\ \textbf{284} (2020), 195--200.
+
+\bibitem{IntervalIndex}
+M.~Knor, \v{Z}.~Kovijani\'{c} Vuki\'{c}evi\'{c}, R.~\v{S}krekovski, V.~Do\v{s}ljak, D.~Dimitrov, G.~Popivoda, S.~Vujo\v{s}evi\'{c}, and J.~Sedlar,
+Interval index of a graph,
+\emph{Discuss.\ Math.\ Graph Theory} (2026), in press, \href{https://doi.org/10.7151/dmgt.2654}{doi:10.7151/dmgt.2654}.
+
+\bibitem{KSS26}
+M.~Knor, J.~Sedlar, and R.~\v{S}krekovski,
+On the maximum interval index of a graph,
+preprint (2026), \href{https://arxiv.org/abs/2610.39966}{arXiv:2610.39966}.
+
+\bibitem{KSY1}
+M.~Knor, J.~Sedlar, R.~\v{S}krekovski, and Y.~Yang,
+Invitation to the subpath number,
+\emph{Appl.\ Math.\ Comput.}\ \textbf{509} (2026), 129646.
+
+\bibitem{KSY2}
+M.~Knor, J.~Sedlar, R.~\v{S}krekovski, and Y.~Yang,
+The subpath number of cactus graphs,
+\emph{Comput.\ Appl.\ Math.}\ \textbf{45} (2026), 102.
+
+\bibitem{KSZ}
+M.~Knor, J.~Sedlar, R.~\v{S}krekovski, and X.-D.~Zhang,
+Counting geodesic paths in graphs,
+\emph{Mediterr.\ J.\ Math.}\ \textbf{23} (2026), 171.
+
+\bibitem{KST}
+M.~Knor, R.~\v{S}krekovski, and A.~Tepeh,
+Mathematical aspects of Wiener index,
+\emph{Ars Math.\ Contemp.}\ \textbf{11} (2016), 327--352.
+
+\bibitem{Mathlib}
+The mathlib Community,
+The Lean mathematical library,
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+The Lean~4 theorem prover and programming language,
+in \emph{Automated Deduction -- CADE~28}, Lecture Notes in Computer Science, vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{Mulder}
+H.~M.~Mulder,
+\emph{The Interval Function of a Graph},
+Mathematical Centre Tracts, vol.~132, Mathematisch Centrum, Amsterdam, 1980.
+
+\bibitem{Nebesky}
+L.~Nebesk\'{y},
+The interval function of a connected graph and a characterization of geodetic graphs,
+\emph{Math.\ Bohem.}\ \textbf{126} (2001), 247--254.
+
+\bibitem{Wiener}
+H.~Wiener,
+Structural determination of paraffin boiling points,
+\emph{J.\ Amer.\ Chem.\ Soc.}\ \textbf{69} (1947), 17--20.
+
+\end{thebibliography}
+
+\end{document}
